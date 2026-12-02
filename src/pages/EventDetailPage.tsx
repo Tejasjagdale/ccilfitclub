@@ -1,4 +1,4 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import CheckRounded from '@mui/icons-material/CheckRounded';
@@ -17,6 +17,9 @@ import type { EventRecord } from '../types/domain';
 export default function EventDetailPage() {
   const { eventId = '' } = useParams();
   const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
+  const eventTab = state?.eventTab;
+  const dashboard = eventTab === 'live' || eventTab === 'previous' ? `/?tab=${eventTab}` : '/';
   const { categories, competitions, registrations, results, matches, records, users, currentUser, register, today } = useAppData();
   const category = categories.find(item => item.id === eventId);
   const editions = competitions.filter(item => item.eventId === eventId && item.status !== 'DRAFT')
@@ -26,7 +29,7 @@ export default function EventDetailPage() {
   const people = new Map(users.map(user => [user.id, user]));
   const personName = (id: string) => athleteName(people.get(id));
 
-  if (!category) return <><Link className="ath-back-link" to="/"><ArrowBackRounded />All events</Link><h1 className="ath-page-title">Event not found</h1></>;
+  if (!category) return <><Link className="ath-back-link" to={dashboard}><ArrowBackRounded />All events</Link><h1 className="ath-page-title">Event not found</h1></>;
 
   const scores = results.filter(row => row.competitionId === edition?.id);
   const editionMatches = matches.filter(match => match.competitionId === edition?.id);
@@ -57,7 +60,7 @@ export default function EventDetailPage() {
   }
 
   return <>
-    <Link className="ath-back-link" to="/"><ArrowBackRounded />All events</Link>
+    <Link className="ath-back-link" to={dashboard}><ArrowBackRounded />All events</Link>
     <section className="ath-panel ath-event-detail" aria-labelledby="ath-detail-title">
       <div className="ath-detail-top">
         <SportIcon sport={eventId} />
@@ -87,7 +90,7 @@ export default function EventDetailPage() {
           <div><h2 id="ath-standings-title">{standingsTitle}</h2>{stage && <p>{roundLabel(stage)}</p>}</div>
           {edition && editions.length > 1 && <label className="ath-edition-select">
             <span>Event edition</span>
-            <select value={edition.id} onChange={e => setParams({ competition: e.target.value }, { preventScrollReset: true })}>
+            <select value={edition.id} onChange={e => setParams({ competition: e.target.value }, { preventScrollReset: true, state })}>
               {quarters.map(quarter => <optgroup label={quarter} key={quarter}>
                 {editions.filter(item => `${item.quarter} ${item.year}` === quarter).map(item =>
                   <option key={item.id} value={item.id}>{item.name} · {formatEventDate(editionDate(item), { day: 'numeric', month: 'short' })}</option>)}

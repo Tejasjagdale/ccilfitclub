@@ -56,7 +56,7 @@ export default function RecordDialog({ initialEdition, initialType = 'ALL_TIME',
       <DialogTitle id="ops-record-dialog-title">Add record</DialogTitle>
       <IconButton className="ops-dialog-close" onClick={onClose} aria-label="Close record form"><CloseRounded /></IconButton>
       <DialogContent>
-        <p className="ops-record-dialog-help" id="ops-record-dialog-help">All-time records appear on the athlete dashboard. Every record appears on its sport’s event page.</p>
+        <p className="ops-record-dialog-help" id="ops-record-dialog-help">Athletes can find published records on the sport’s event page.</p>
         {error && <Alert severity="error" className="ops-form-alert">{error}</Alert>}
         <div className="ops-record-form">
           <TextField select label="Sport" value={entry.eventId} required onChange={event => update({

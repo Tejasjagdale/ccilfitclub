@@ -16,12 +16,13 @@ export default function AthletePortal() {
   const navigate = useNavigate();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const onEvents = pathname === '/' || pathname === '/events' || pathname.startsWith('/events/');
+  const editionSearch = pathname.startsWith('/events/') ? search : '';
 
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1));
     if (target) target.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, search, hash]);
+  }, [pathname, editionSearch, hash]);
 
   if (!currentUser) return null;
   const { firstName, lastName, employeeId } = currentUser;

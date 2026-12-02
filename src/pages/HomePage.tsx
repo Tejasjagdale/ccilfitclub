@@ -1,5 +1,5 @@
-import { type ComponentType, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Tab, Tabs } from '@mui/material';
+import { Link, useSearchParams } from 'react-router-dom';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import CheckRounded from '@mui/icons-material/CheckRounded';
@@ -8,21 +8,24 @@ import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
 import HistoryRounded from '@mui/icons-material/HistoryRounded';
 import SensorsRounded from '@mui/icons-material/SensorsRounded';
 import { useAppData } from '../context/AppDataContext';
+import EventHero from '../components/EventHero';
 import { SportIcon } from '../components/SportIcon';
 import { athleteName, editionDate, eventLink, standingsStage } from '../data/athleteEvents';
 import { formatEventDate, registrationOpen } from '../data/competitionLifecycle';
 import type { Competition, CompetitionResult, Registration } from '../types/domain';
 
 const shortDate = { day: 'numeric', month: 'short' } as const;
-const sections = [
+const tabs = [
   { id: 'registration', title: 'Open for registration', icon: EventAvailableOutlined, empty: 'No events are accepting registrations right now.' },
   { id: 'live', title: 'Live now', icon: SensorsRounded, empty: 'No events are live right now.' },
   { id: 'previous', title: 'Previous events', icon: HistoryRounded, empty: 'Completed events will appear here.' },
 ] as const;
-type EventGroup = typeof sections[number]['id'];
+type EventGroup = typeof tabs[number]['id'];
 
 export default function HomePage() {
-  const { competitions, categories, currentUser, records, register, registrations, results, today, users } = useAppData();
+  const { competitions, categories, currentUser, register, registrations, results, today, users } = useAppData();
+  const [params, setParams] = useSearchParams();
+  const activeTab = tabs.find(tab => tab.id === params.get('tab'))?.id ?? 'registration';
   const events = {
     registration: competitions.filter(event => registrationOpen(event, today)).sort((a, b) => a.registrationDeadline.localeCompare(b.registrationDeadline)),
     live: competitions.filter(event => event.status === 'LIVE').sort((a, b) => editionDate(b).localeCompare(editionDate(a))),
@@ -41,7 +44,6 @@ export default function HomePage() {
     resultsByEvent.set(row.competitionId, entries);
   });
   const people = new Map(users.map(user => [user.id, user]));
-  const allTimeRecords = records.filter(record => record.recordType === 'ALL_TIME').sort((a, b) => b.achievedAt.localeCompare(a.achievedAt));
 
   function renderEvent(event: Competition, group: EventGroup) {
     const roster = rosterByEvent.get(event.id) ?? [];
@@ -62,7 +64,7 @@ export default function HomePage() {
       <div className="ath-event-row-top">
         <SportIcon sport={event.eventId} />
         <div className="ath-event-identity">
-          <h3><Link to={href}>{event.name}</Link></h3>
+          <h3><Link to={href} state={{ eventTab: group }}>{event.name}</Link></h3>
           <span>{category?.name ?? event.eventId}{event.venue && group !== 'previous' ? ` · ${event.venue}` : ''}</span>
         </div>
       </div>
@@ -80,51 +82,30 @@ export default function HomePage() {
     </article>;
   }
 
-  function renderSection({ id, title, icon, empty }: typeof sections[number]) {
-    return <EventSection id={id} title={title} icon={icon} empty={empty} count={events[id].length} key={id}>
-      {events[id].map(event => renderEvent(event, id))}
-    </EventSection>;
-  }
-
   return <>
-    <section className="ath-hero" aria-labelledby="ath-title">
-      <div>
-        <h1 id="ath-title">Your events</h1>
-        <p>Find your next competition, follow live standings, and revisit past results.</p>
-      </div>
-    </section>
-    <nav className="ath-jump-nav" aria-label="Jump to event section">
-      <a href="#registration">Register</a><a href="#live">Live now</a><a href="#previous">Previous events</a>
-    </nav>
-    <div className="ath-dashboard-grid">
-      <div className="ath-dashboard-active">{sections.slice(0, 2).map(renderSection)}</div>
-      {renderSection(sections[2])}
-    </div>
-    <section className="ath-panel ath-record-summary" aria-labelledby="ath-home-records">
-      <div className="ath-panel-heading">
-        <span className="ath-section-icon ath-icon-record"><EmojiEventsOutlined /></span>
-        <div><h2 id="ath-home-records">All-time records</h2><p>Verified performances across event editions.</p></div>
-      </div>
-      {allTimeRecords.length ? <div className="ath-record-summary-grid">
-        {allTimeRecords.map(record => <Link className="ath-record-summary-row" to={`${eventLink({ id: record.competitionId, eventId: record.eventId })}#records`} key={record.id}>
-          <SportIcon sport={record.eventId} />
-          <div><strong>{record.metric}</strong><span>{athleteName(people.get(record.userId))}</span></div>
-          <b>{record.value}</b><ArrowForwardRounded />
-        </Link>)}
-      </div> : <p className="ath-empty">Verified records will appear here.</p>}
+    <EventHero />
+    <section className="ath-panel ath-event-browser" aria-label="Browse events">
+      <Tabs className="ath-event-tabs" value={activeTab} variant="fullWidth" selectionFollowsFocus
+        aria-label="Event status" onChange={(_, tab: EventGroup) => {
+          setParams(current => {
+            const next = new URLSearchParams(current);
+            if (tab === 'registration') next.delete('tab');
+            else next.set('tab', tab);
+            return next;
+          }, { replace: true });
+        }}>
+        {tabs.map(({ id, title, icon: Icon }) => <Tab key={id} value={id} id={`ath-tab-${id}`}
+          aria-controls={`ath-events-${id}`}
+          label={<>
+            <span className={`ath-section-icon ath-icon-${id}`}><Icon /></span>
+            <span className="ath-event-tab-title">{title}</span>
+            <span className="ath-section-count" aria-hidden="true">{events[id].length}</span>
+          </>} />)}
+      </Tabs>
+      {tabs.map(({ id, empty }) => <div key={id} id={`ath-events-${id}`} role="tabpanel"
+        aria-labelledby={`ath-tab-${id}`} hidden={activeTab !== id} tabIndex={events[id].length ? undefined : 0}>
+        {activeTab === id && (events[id].length ? events[id].map(event => renderEvent(event, id)) : <p className="ath-empty">{empty}</p>)}
+      </div>)}
     </section>
   </>;
-}
-
-function EventSection({ id, title, icon: Icon, empty, count, children }: {
-  id: EventGroup; title: string; icon: ComponentType; empty: string; count: number; children: ReactNode;
-}) {
-  return <section id={id} className="ath-panel ath-event-section" aria-labelledby={`ath-events-${id}`}>
-    <div className="ath-panel-heading">
-      <span className={`ath-section-icon ath-icon-${id}`}><Icon /></span>
-      <h2 id={`ath-events-${id}`}>{title}</h2>
-      <span className="ath-section-count">{count}</span>
-    </div>
-    {count ? children : <p className="ath-empty">{empty}</p>}
-  </section>;
 }

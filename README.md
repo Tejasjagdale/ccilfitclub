@@ -59,7 +59,7 @@ Removed employees lose sign-in access. The portal uses a single Employee ID fiel
 | Route | Purpose |
 | --- | --- |
 | `/signin` | Employee ID sign-in. Signed-in users are routed to their workspace. |
-| `/`, `/events` | Athlete dashboard. `/events` redirects to `/`. |
+| `/`, `/events` | Athlete dashboard. `/events` redirects to `/`. Use `/?tab=live` or `/?tab=previous` to open a tab directly. |
 | `/events/:eventId?competition=:editionId` | Event description and the selected edition’s registration status, participants, and results. Omitting the edition selects the latest available edition for the sport. Append `#records` to jump to sport records. |
 | `/me` | Signed-in athlete’s trophy cabinet and registered editions. |
 | `/athletes` | Athlete directory route with search and active or retired filters. |
@@ -70,23 +70,25 @@ Removed employees lose sign-in access. The portal uses a single Employee ID fiel
 
 ## Athlete portal
 
-1. Enter your Employee ID on the sign-in screen. The dashboard opens with jump links to **Open for registration**, **Live now**, and **Previous events**.
+1. Enter your Employee ID on the sign-in screen. The dashboard starts on **Open for registration**. Switch to **Live now** or **Previous events** in the same event list. Each tab shows its event count.
 2. Select any part of an event row, including its icon, deadline, registration badge, or empty space, to open that edition’s description and details. The row link also works from the keyboard. **Register** saves an entry directly from the dashboard or from the edition page. The action is available to active athletes while registration is open and space remains.
 3. Follow an edition’s live standings or revisit completed results. Event details show the sport, description, status, venue or start time when available, registered count, participants, standings, and matches. If the sport has several editions, switch between them in the quarter-grouped picker.
-4. Select an **All-time records** entry on the dashboard to jump to its sport’s records. The event page also lists unique achievements for that sport.
-5. Open the header account menu to view your name and employee ID, open **Trophy cabinet**, or sign out. Each trophy opens its award details. The cabinet page also links to your registered editions. The theme control switches between light and dark modes.
+4. Find all-time records and unique achievements on the sport’s event page. **All events** takes you back to the dashboard tab you opened the edition from.
+5. Open the header account menu to view your name and employee ID, open **Trophy cabinet**, or sign out. The cabinet features one trophy and one medal, links to your registered editions, and offers a **Preview all six** gallery. The theme control switches between light and dark modes.
 
-| Dashboard area | What appears |
+The dashboard banner shuffles photos of marathon running, chess, HYROX, table tennis, and carrom. Use the pause control to hold the current photo. With reduced motion enabled, the banner stays on one photo.
+
+| Dashboard tab | What appears |
 | --- | --- |
 | Open for registration | Editions whose registration window contains today in IST, ordered by closing date. Entries show the deadline and a register, full, or registered state as applicable. |
 | Live now | Started editions, with a registered count and a link to standings and records. |
 | Previous events | Completed editions with a date and winner when a first-place result is available. |
-| All-time records | Verified performances across editions, ordered by achievement date. |
 
 ```mermaid
 flowchart TD
-    A["Athlete dashboard"] --> B["Select an event row"]
-    A --> C["Select Register on the row"]
+    A["Athlete dashboard"] --> T["Choose an event tab"]
+    T --> B["Select an event row"]
+    T --> C["Select Register on an open event"]
     B --> D["Open the exact edition and its description"]
     D --> E["View standings, matches, and participants"]
     D --> F["Switch edition for the same sport"]
@@ -95,8 +97,7 @@ flowchart TD
     G --> H
     H -->|Yes| I["Save own registration and show Registered"]
     H -->|No| J["Registration remains unavailable"]
-    A --> K["Open a verified record"]
-    K --> L["Jump to the sport's records"]
+    D --> K["View the sport's records and achievements"]
     A --> M["Account menu"]
     M --> N["Trophy cabinet or sign out"]
 ```
@@ -152,7 +153,7 @@ flowchart TD
 - A deadline edit can also use a past date. If the new deadline predates the stored opening date, the opening date moves back to that deadline so the stored window stays ordered. Existing registration timestamps keep their original values.
 - Registration checks the exact edition, the signed-in active athlete, the IST window, available capacity, and whether the athlete is already registered. A capacity of `0` means unlimited.
 - Firestore stores the opening as inclusive midnight IST and the deadline as exclusive midnight IST of the following day. It checks the server request time against those bounds. The client uses the corresponding `YYYY-MM-DD` keys for display and lifecycle decisions.
-- Ending a live edition marks its saved results `FINAL` and closes score entry. Cancelled editions leave the active dashboard sections. Draft editions are excluded from athlete edition views.
+- Ending a live edition marks its saved results `FINAL` and closes score entry. Cancelled editions leave the active dashboard tabs. Draft editions are excluded from athlete edition views.
 
 ## Scoring and standings
 
@@ -188,13 +189,21 @@ flowchart TD
 
 | Item | How it is created | Athlete visibility |
 | --- | --- | --- |
-| All-time record | The administrator links an edition or uses manual entry for a historical performance. | Athlete dashboard and the sport’s records section. |
+| All-time record | The administrator links an edition or uses manual entry for a historical performance. | Sport’s records section. |
 | Unique achievement | The administrator links a completed edition and an eligible athlete. | Sport’s records section. |
 | Trophy cabinet award | Loaded from seeded or stored profile awards. Includes the title, related event, date, placement, detail, and optional finish time. | Athlete’s profile and award detail dialog. |
 
 The record form takes the sport, record type, edition or manual entry, holder, achievement date, record name, performance, and optional verification note. The date must be today or earlier. Linked entries offer athletes with a registration or final result in that edition. Manual entries offer current directory athletes, including retired athletes.
 
 An all-time record is unique by sport and normalized record name. The form previews the existing value before replacement, and the save checks that the currently stored record still matches the selected replacement. Records are explicitly published. An event result can be final without creating a record or trophy.
+
+### 3D trophy cabinet
+
+The featured shelf shows one trophy and one medal. It uses an earned award for each available type and labels the model as a **Design preview** when that slot has no earned award. **View all earned awards** is available when the featured shelf leaves out other awards. **Preview all six** opens the gold, silver, and bronze versions of both models.
+
+The shelf reveals the 3D models when they come into view and follows pointer movement across an award. Select an award to open its details and rotate it by dragging, swiping, or using the keyboard-accessible slider. With reduced motion enabled, the shelf uses still images. Devices without WebGL show the same compressed images in the cabinet and award details.
+
+The geometry is generated locally from two meshes. Each material color uses the same geometry for its award type. A shared WebGL renderer draws shelf previews on demand, and one viewer renders the selected award. Six transparent WebP images provide first paint and fallback artwork without loading textures or a separate 3D library. [Geometry](src/components/awardGeometry.ts) · [Renderer](src/components/awardModel.ts) · [Shelf](src/components/AwardShelfArt.tsx) · [Viewer](src/components/AwardViewer.tsx)
 
 ## Application architecture
 

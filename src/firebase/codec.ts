@@ -1,5 +1,4 @@
 import type { AppData } from '../data/appData';
-import { eventDay } from '../data/competitionLifecycle';
 import type { AppUser, CabinetAward, Competition, CompetitionResult, EventCategory, EventRecord, Registration } from '../types/domain';
 
 type Keyed<T> = Record<string, T>;
@@ -25,11 +24,17 @@ export type ActivityDoc = {
 };
 
 const day = 86_400_000;
+const istOffset = 330 * 60_000;
 const adminId = 'u-admin';
 const statusCode = { ACTIVE: 'A', RETIRED: 'R', REMOVED: 'X' } as const;
 const userStatus = { A: 'ACTIVE', R: 'RETIRED', X: 'REMOVED' } as const;
 const midnight = (key: string) => Date.parse(`${key}T00:00:00+05:30`);
-const dayFromTimestamp = (value: number) => value > 0 ? eventDay(new Date(value)) : '';
+
+function dayFromTimestamp(value: number, adjustment = 0) {
+  if (!value) return '';
+  const date = new Date(value + istOffset + adjustment);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+}
 
 export function normalizeEmployeeId(value: string) { return value.trim().toUpperCase(); }
 export function employeeKey(value: string) { return 'id-' + encodeURIComponent(normalizeEmployeeId(value)); }
@@ -84,7 +89,7 @@ export function encodeEvents(data: AppData): EventsDoc {
 export function decodeEvents(doc: EventsDoc | undefined) {
   const competitions: Competition[] = Object.entries(doc?.e ?? {}).map(([id, event]) => ({
     id, eventId: event.k, name: event.n, quarter: event.q.slice(0, 2), year: Number(event.q.slice(2)),
-    registrationStart: dayFromTimestamp(event.b), registrationDeadline: dayFromTimestamp(event.d - 1),
+    registrationStart: dayFromTimestamp(event.b), registrationDeadline: dayFromTimestamp(event.d, -1),
     status: event.s, capacity: event.c, venue: event.v ?? '', description: event.i ?? '',
     startAt: event.t ?? '', endAt: event.z ?? '', createdBy: event.a ?? adminId,
   }));

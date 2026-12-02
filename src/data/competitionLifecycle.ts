@@ -35,6 +35,8 @@ export const statusLabel: Record<CompetitionStatus | 'READY', string> = {
 
 export function formatEventDate(value: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
   if (!value) return '—';
-  const date = new Date(value.includes('T') ? (/([zZ]|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}+05:30`) : `${value}T00:00:00+05:30`);
-  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-IN', { ...options, timeZone }).format(date);
+  const dateOnly = !value.includes('T');
+  const timestamp = /([zZ]|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}+05:30`;
+  const date = new Date(dateOnly ? `${value}T00:00:00Z` : timestamp);
+  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-IN', { ...options, timeZone: dateOnly ? 'UTC' : timeZone }).format(date);
 }

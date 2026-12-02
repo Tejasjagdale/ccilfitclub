@@ -74,8 +74,8 @@ export default function HomePage() {
         {group === 'registration' ? joined ? <span className="ath-status ath-status-open" role="status"><CheckRounded />Registered</span>
           : eligible ? <button className="ath-action" type="button" onClick={() => register(event.id, currentUser.id)} disabled={full}
             aria-label={full ? `${event.name} is full` : `Register for ${event.name}`}>{full ? 'Event full' : 'Register'}{!full && <ArrowForwardRounded />}</button>
-            : <Link className="ath-text-action" to={href}>View event <ArrowForwardRounded /></Link>
-        : <Link className="ath-text-action" to={href} aria-label={`Standings and records for ${event.name}`}>Standings & records <ArrowForwardRounded /></Link>}
+            : <span className="ath-text-action" aria-hidden="true">View event <ArrowForwardRounded /></span>
+        : <span className="ath-text-action" aria-hidden="true">Standings & records <ArrowForwardRounded /></span>}
       </div>
     </article>;
   }

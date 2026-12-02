@@ -3,24 +3,26 @@ import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconB
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { useAppData } from '../context/AppDataContext';
-import { creatableSports, type CreatableSport } from '../data/competitionLifecycle';
+import { creatableSports, validDay, type CreatableSport } from '../data/competitionLifecycle';
 import { SportIcon, sportStyle } from '../components/SportIcon';
 
 interface Props { initialSport?: CreatableSport; onClose: () => void; onCreated: (id: string) => void }
 
 export default function EventSchedule({ initialSport, onClose, onCreated }: Props) {
-  const { categories, createCompetition, today } = useAppData();
-  const [sport, setSport] = useState<CreatableSport | ''>(initialSport ?? '');
+  const { categories, createCompetition } = useAppData();
+  const [sport, setSport] = useState<CreatableSport>(initialSport ?? 'HYROX');
+  const [name, setName] = useState<string | null>(null);
   const [deadline, setDeadline] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const eventName = name ?? categories.find(category => category.id === sport)?.name ?? sport;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!sport) { setError('Select an event type.'); return; }
-    if (!deadline || deadline < today) { setError('Choose a registration deadline of today or later.'); return; }
+    if (!eventName.trim()) { setError('Enter an event name.'); return; }
+    if (!validDay(deadline)) { setError('Choose a valid registration deadline.'); return; }
     setSaving(true);
-    const id = await createCompetition(sport, deadline);
+    const id = await createCompetition(sport, eventName, deadline);
     setSaving(false);
     if (!id) { setError('The event could not be saved.'); return; }
     onCreated(id);
@@ -44,9 +46,13 @@ export default function EventSchedule({ initialSport, onClose, onCreated }: Prop
             </label>)}
           </div>
         </fieldset>
-        <TextField fullWidth label="Registration deadline" type="date" required InputLabelProps={{ shrink: true }}
-          inputProps={{ min: today }} value={deadline} onChange={e => { setDeadline(e.target.value); setError(''); }}
-          helperText="Registration opens immediately and closes at the end of this date (IST)." />
+        <div className="ops-dialog-fields">
+          <TextField fullWidth label="Event name" required value={eventName}
+            onChange={e => { setName(e.target.value); setError(''); }} />
+          <TextField fullWidth label="Registration deadline" type="date" required InputLabelProps={{ shrink: true }}
+            value={deadline} onChange={e => { setDeadline(e.target.value); setError(''); }}
+            helperText="Registration closes at the end of this date (IST). Past dates make the event ready to start." />
+        </div>
       </DialogContent>
       <DialogActions><Button className="ops-secondary" onClick={onClose}>Cancel</Button>
         <Button className="ops-primary" type="submit" disabled={saving} endIcon={<ArrowForwardRounded />}>Create event</Button></DialogActions>

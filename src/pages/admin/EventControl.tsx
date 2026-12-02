@@ -46,8 +46,8 @@ export default function EventControl({ event, onBack, notify }: Props) {
 
   async function saveDeadline(e: FormEvent) {
     e.preventDefault();
-    if (!validDay(deadline) || deadline < eventDay() || deadline < event.registrationStart) {
-      setError('Choose a date on or after today and the registration opening date.');
+    if (!validDay(deadline)) {
+      setError('Choose a valid registration deadline.');
       return;
     }
     if (!await updateDeadline(event.id, deadline)) { setError('The deadline could not be changed.'); return; }
@@ -116,7 +116,7 @@ export default function EventControl({ event, onBack, notify }: Props) {
         <DialogTitle id="ops-deadline-title">Edit registration deadline</DialogTitle>
         <DialogContent>
           {error && <Alert severity="error" className="ops-form-alert">{error}</Alert>}
-          <TextField type="date" label="Registration deadline" fullWidth required value={deadline} onChange={e => setDeadline(e.target.value)} InputLabelProps={{ shrink: true }} inputProps={{ min: event.registrationStart > today ? event.registrationStart : today }} helperText="Registration closes at the end of this date (IST)." />
+          <TextField type="date" label="Registration deadline" fullWidth required value={deadline} onChange={e => setDeadline(e.target.value)} InputLabelProps={{ shrink: true }} helperText="Registration closes at the end of this date (IST)." />
         </DialogContent>
         <DialogActions><Button className="ops-secondary" onClick={() => setEditing(false)}>Cancel</Button><Button className="ops-primary" type="submit">Save deadline</Button></DialogActions>
       </form>

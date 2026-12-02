@@ -77,7 +77,7 @@ interface AppContextValue extends AppData {
   signOut: () => Promise<void>;
   importDemo: () => Promise<boolean>;
   register: (competitionId: string, userId: string) => Promise<boolean>;
-  createCompetition: (sport: CreatableSport, deadline: string) => Promise<string | null>;
+  createCompetition: (sport: CreatableSport, name: string, deadline: string) => Promise<string | null>;
   deleteEdition: (id: string) => Promise<boolean>;
   setCompetitionStatus: (id: string, status: NextStatus) => Promise<boolean>;
   saveResult: (result: ResultInput) => Promise<boolean>;
@@ -265,16 +265,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         return { ...d, registrations: [...d.registrations, entry] };
       }, { eventId: competitionId });
     },
-    createCompetition: async (sport, deadline) => {
+    createCompetition: async (sport, name, deadline) => {
       const today = eventDay();
+      const eventName = name.trim();
       const category = creatableSports.includes(sport) && categories.find(c => c.id === sport);
-      if (!isAdminSession(data) || !category || !validDay(deadline) || deadline < today) return null;
+      if (!isAdminSession(data) || !category || !eventName || !validDay(deadline)) return null;
       const id = crypto.randomUUID();
       const year = Number(deadline.slice(0, 4));
       const quarter = 'Q' + Math.ceil(Number(deadline.slice(5, 7)) / 3);
       const competition: Competition = {
-        id, eventId: sport, name: category.name, quarter, year, venue: '',
-        description: category.description, registrationStart: today, registrationDeadline: deadline,
+        id, eventId: sport, name: eventName, quarter, year, venue: '',
+        description: category.description, registrationStart: deadline < today ? deadline : today, registrationDeadline: deadline,
         startAt: '', endAt: '', status: 'REGISTRATION_OPEN', capacity: 0, createdBy: admin.id,
       };
       const saved = await setData(d => isAdminSession(d) ? { ...d, competitions: [competition, ...d.competitions] } : d);
@@ -396,8 +397,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     updateDeadline: (id, deadline) => setData(d => {
       const competition = d.competitions.find(c => c.id === id);
       if (!isAdminSession(d) || !competition || !['DRAFT', 'REGISTRATION_OPEN', 'UPCOMING'].includes(competition.status) ||
-        !validDay(deadline) || deadline < eventDay() || deadline < competition.registrationStart) return d;
-      return { ...d, competitions: d.competitions.map(c => c.id === id ? { ...c, registrationDeadline: deadline } : c) };
+        !validDay(deadline)) return d;
+      const registrationStart = deadline < competition.registrationStart ? deadline : competition.registrationStart;
+      return { ...d, competitions: d.competitions.map(c => c.id === id ? { ...c, registrationStart, registrationDeadline: deadline } : c) };
     }),
   }), [data, currentUser, setData, today, session, loading, connectionError]);
 

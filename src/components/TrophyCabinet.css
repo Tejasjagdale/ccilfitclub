@@ -298,7 +298,41 @@
 .record-plate__seal svg { width: 60%; height: auto; }
 .record-inspect { padding: 24px 18px; color: var(--pace-ink); }
 .record-inspect h2 { margin: 0 32px 16px 0; font-size: 20px; }
-.record-inspect__stage { perspective: 1000px; padding: 24px 12%; background: radial-gradient(#536047,#19271e); color: #20374a; }
-.record-inspect__control { display: grid; gap: 8px; margin-top: 18px; font-size: 13px; text-align: center; }
-.record-inspect__control input { width: 100%; accent-color: #a9894d; }
+.record-inspect__stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: end center;
+  padding: clamp(32px, 8vw, 60px) 16% clamp(42px, 9vw, 64px);
+  perspective: 1000px;
+  border-radius: 12px;
+  color: #20374a;
+  background: radial-gradient(ellipse at 50% 8%, #65705a, #293c32 54%, #14221c);
+  box-shadow: inset 0 0 0 1px #d0ba822e;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.record-inspect__stage:active { cursor: grabbing; }
+.record-inspect__stage:focus-visible { outline: 3px solid #ab8248; outline-offset: 3px; }
+.record-inspect__stage .record-model { pointer-events: none; }
+.record-inspect__podium {
+  position: absolute;
+  bottom: clamp(20px, 5vw, 34px);
+  left: 10%;
+  width: 80%;
+  height: clamp(34px, 8vw, 54px);
+  border-radius: 50%;
+  background: linear-gradient(90deg, #231b15, #634931 20%, #806247 48%, #35261d 90%);
+  box-shadow: inset 0 -2px 0 #a38250, 0 11px 15px -4px #09140fd9;
+}
+.record-inspect__podium::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 26%;
+  border-radius: 50%;
+  border: 1px solid #b69966;
+  background: radial-gradient(ellipse, #332d23, #6f6148 75%, #a38d66);
+}
+.record-inspect__hint { margin: 10px 0 16px; text-align: center; }
 .record-inspect p { font-size: 13px; overflow-wrap: anywhere; }

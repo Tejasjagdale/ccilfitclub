@@ -159,7 +159,9 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
       <div className="wood-case">
         <div className="wood-case__glass">
           {(items.length || (!preview && records.length)) ? <ul className="trophy-display__grid">
-            {!preview && records.map(record => <li key={`record-${record.id}`} className="record-shelf"><RecordPlate record={record} holder={holder} /></li>)}
+            {!preview && records.length > 0 && <li className="record-shelf">
+              {records.map(record => <RecordPlate key={record.id} record={record} holder={holder} />)}
+            </li>}
             {items.map((item, index) => <li key={item.award?.id ?? `${item.model.kind}-${item.model.metal}`}>
               <AwardTile item={item} lazy={index >= 3} reveal={false} renderFrame={renderFrame} onOpen={() => {
                 setSelection(item);

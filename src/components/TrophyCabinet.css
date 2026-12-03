@@ -206,21 +206,26 @@
 .trophy-display__grid .record-shelf {
   grid-column: 1 / -1;
   display: grid;
-  justify-items: center;
-  padding: 18px 12px 12px;
+  grid-template-columns: repeat(3, minmax(0, 106px));
+  justify-content: center;
+  justify-items: stretch;
+  gap: 8px 4px;
+  padding: 10px 6px 5px;
   background: radial-gradient(ellipse at 50% 0,#ffdc9580,transparent 65%);
 }
 /* A shallow six-sided frame, with a printable certificate on the front face. */
 .record-plate {
-  width: min(100%, 320px);
+  width: 100%;
   display: block;
-  padding: 12px 10px 4px;
+  padding: 4px 3px 2px;
+  min-height: 44px;
   background: none;
   border: 0;
   cursor: pointer;
   perspective: 850px;
   color: #20374a;
 }
+.record-plate .record-model { zoom: .333333; }
 .record-plate:focus-visible { outline: 2px solid #ffe4a6; }
 .record-model {
   display: block;

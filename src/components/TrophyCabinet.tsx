@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button, Dialog, IconButton, useMediaQuery } from '@mui/material';
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import GridViewRounded from '@mui/icons-material/GridViewRounded';
@@ -13,8 +13,8 @@ import './TrophyCabinet.css';
 type RecordCertificate = EventRecord & { sportName: string };
 type Props = { awards: CabinetAward[]; records: RecordCertificate[]; holder: string; collectionName: string };
 
-function CertificateModel({ record, holder, angle = -9 }: { record: RecordCertificate; holder: string; angle?: number }) {
-  return <span className="record-model" style={{ transform: `rotateX(4deg) rotateY(${angle}deg)` }}>
+function CertificateModel({ record, holder, angle = -9, tilt = 4 }: { record: RecordCertificate; holder: string; angle?: number; tilt?: number }) {
+  return <span className="record-model" style={{ transform: `rotateX(${tilt}deg) rotateY(${angle}deg)` }}>
     <span className="record-model__back" aria-hidden="true" />
     <span className="record-model__edge record-model__edge--left" aria-hidden="true" />
     <span className="record-model__edge record-model__edge--right" aria-hidden="true" />
@@ -34,13 +34,60 @@ function CertificateModel({ record, holder, angle = -9 }: { record: RecordCertif
   </span>;
 }
 
+function CertificatePodium({ record, holder }: { record: RecordCertificate; holder: string }) {
+  const [rotation, setRotation] = useState({ yaw: -9, pitch: 4 });
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const hint = useId();
+
+  function rotate(yaw: number, pitch: number) {
+    setRotation(previous => ({
+      yaw: (previous.yaw + yaw) % 360,
+      pitch: (previous.pitch + pitch) % 360,
+    }));
+  }
+
+  return <>
+    <div className="record-inspect__stage" role="group" tabIndex={0}
+      aria-label="Rotate certificate" aria-describedby={hint}
+      onPointerDown={event => {
+        if (event.button !== 0 || drag.current) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      }}
+      onPointerMove={event => {
+        const last = drag.current;
+        if (!last || last.id !== event.pointerId) return;
+        rotate((event.clientX - last.x) * 0.65, (last.y - event.clientY) * 0.65);
+        last.x = event.clientX;
+        last.y = event.clientY;
+      }}
+      onLostPointerCapture={event => {
+        if (drag.current?.id === event.pointerId) drag.current = null;
+      }}
+      onKeyDown={event => {
+        switch (event.key) {
+          case 'ArrowLeft': rotate(-10, 0); break;
+          case 'ArrowRight': rotate(10, 0); break;
+          case 'ArrowUp': rotate(0, 10); break;
+          case 'ArrowDown': rotate(0, -10); break;
+          case 'Home': setRotation({ yaw: -9, pitch: 4 }); break;
+          default: return;
+        }
+        event.preventDefault();
+      }}>
+      <span className="record-inspect__podium" aria-hidden="true" />
+      <CertificateModel record={record} holder={holder} angle={rotation.yaw} tilt={rotation.pitch} />
+    </div>
+    <p className="record-inspect__hint" id={hint}>Drag to rotate · Arrow keys to turn · Home to reset</p>
+  </>;
+}
+
 function RecordPlate({ record, holder }: { record: RecordCertificate; holder: string }) {
   const [open, setOpen] = useState(false);
-  const [angle, setAngle] = useState(-12);
   const heading = useId();
   return <>
     <button type="button" className="record-plate" aria-haspopup="dialog"
-      aria-label={`Inspect certificate: ${record.metric}`} onClick={() => { setAngle(-12); setOpen(true); }}>
+      aria-label={`Inspect certificate: ${record.metric}`} onClick={() => setOpen(true)}>
       <CertificateModel record={record} holder={holder} />
     </button>
     <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm" aria-labelledby={heading}
@@ -48,10 +95,7 @@ function RecordPlate({ record, holder }: { record: RecordCertificate; holder: st
       <IconButton className="trophy-detail__close" aria-label="Close certificate" onClick={() => setOpen(false)}><CloseRounded /></IconButton>
       <div className="record-inspect">
         <h2 id={heading}>{record.metric}</h2>
-        <div className="record-inspect__stage"><CertificateModel record={record} holder={holder} angle={angle} /></div>
-        <label className="record-inspect__control">Rotate certificate
-          <input type="range" min="-180" max="180" value={angle} onChange={event => setAngle(Number(event.target.value))} />
-        </label>
+        <CertificatePodium record={record} holder={holder} />
         <p><strong>{holder}</strong> · {record.value} · {record.sportName} · {formatEventDate(record.achievedAt)}</p>
         {record.note && <p>{record.note}</p>}
       </div>

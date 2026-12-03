@@ -1,3 +1,4 @@
+import PaceLoader from '../../components/PaceLoader';
 import { useState, type FormEvent } from 'react';
 import { Alert, Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from '@mui/material';
 import CloseRounded from '@mui/icons-material/CloseRounded';
@@ -95,7 +96,7 @@ export default function RecordDialog({ initialEdition, initialType = 'ALL_TIME',
       </DialogContent>
       <DialogActions>
         <Button className="ops-secondary" onClick={onClose}>Cancel</Button>
-        <Button className="ops-primary" type="submit" disabled={saving} startIcon={<EmojiEventsOutlined />}>{existing ? 'Replace record' : 'Publish record'}</Button>
+        <Button className="ops-primary" type="submit" disabled={saving} startIcon={saving ? <PaceLoader size="inline" label="Saving record" /> : <EmojiEventsOutlined />}>{existing ? 'Replace record' : 'Publish record'}</Button>
       </DialogActions>
     </form>
   </Dialog>;

@@ -1,3 +1,4 @@
+import PaceLoader from '../../components/PaceLoader';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, MenuItem, TextField } from '@mui/material';
 import EditOutlined from '@mui/icons-material/EditOutlined';
@@ -111,7 +112,7 @@ export default function EventScoring({ event, category, entrants, notify }: Prop
         {!timed && <TextField label="Position" type="number" value={rank} onChange={e => setRank(e.target.value)} required inputProps={{ min: 1 }} />}
         <TextField className="ops-span-two" label="Result notes (optional)" value={notes} onChange={e => setNotes(e.target.value)} />
       </>}
-      <div className="ops-span-two ops-form-actions"><Button type="submit" className="ops-primary" disabled={saving} startIcon={<SaveOutlined />}>{editingMatch ? 'Save correction' : knockout ? 'Save match' : 'Save performance'}</Button>
+      <div className="ops-span-two ops-form-actions"><Button type="submit" className="ops-primary" disabled={saving} startIcon={saving ? <PaceLoader size="inline" label="Saving score" /> : <SaveOutlined />}>{editingMatch ? 'Save correction' : knockout ? 'Save match' : 'Save performance'}</Button>
         {editingMatch && <Button className="ops-secondary" onClick={resetMatch}>Cancel correction</Button>}
       </div>
     </form> : (!eventResults.length || !complete) && <div className="ops-empty ops-score-empty">

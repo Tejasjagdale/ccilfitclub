@@ -1,0 +1,32 @@
+.pace-loader {
+  display: grid;
+  place-items: center;
+  color: var(--mui-palette-text-primary, #1b272b);
+}
+.pace-loader--screen { min-height: 100vh; min-height: 100dvh; }
+.pace-loader--section { min-height: 45vh; }
+.pace-loader__track { display: block; width: 72px; height: auto; overflow: visible; }
+.pace-loader__lane, .pace-loader__runner { fill: none; stroke: currentColor; stroke-width: 2; }
+.pace-loader__lane { opacity: .2; }
+.pace-loader__runner {
+  stroke: var(--mui-palette-success-main, #648a35);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 13 87;
+  animation: pace-lap 1.25s linear infinite;
+}
+.pace-loader--inline { display: inline-flex; color: inherit; }
+.pace-loader--inline .pace-loader__track { width: 28px; }
+.pace-loader--inline .pace-loader__runner { stroke: currentColor; }
+.pace-loader__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes pace-lap { to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: reduce) {
+  .pace-loader__runner { animation: none; }
+}

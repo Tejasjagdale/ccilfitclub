@@ -1,3 +1,4 @@
+import PaceLoader from '../components/PaceLoader';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField } from '@mui/material';
 import CloseRounded from '@mui/icons-material/CloseRounded';
@@ -55,7 +56,7 @@ export default function EventSchedule({ initialSport, onClose, onCreated }: Prop
         </div>
       </DialogContent>
       <DialogActions><Button className="ops-secondary" onClick={onClose}>Cancel</Button>
-        <Button className="ops-primary" type="submit" disabled={saving} endIcon={<ArrowForwardRounded />}>Create event</Button></DialogActions>
+        <Button className="ops-primary" type="submit" disabled={saving} endIcon={saving ? <PaceLoader size="inline" label="Creating event" /> : <ArrowForwardRounded />}>Create event</Button></DialogActions>
     </form>
   </Dialog>;
 }

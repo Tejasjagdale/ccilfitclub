@@ -1,3 +1,4 @@
+import PaceLoader from '../../components/PaceLoader';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, InputAdornment, TextField } from '@mui/material';
 import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
@@ -66,13 +67,13 @@ export default function UserManagement({ notify }: { notify: (message: string) =
           <TextField fullWidth label="Last name" required inputProps={{ maxLength: 64 }} value={person.lastName} onChange={e => setPerson({ ...person, lastName: e.target.value })} />
           <TextField fullWidth label="Employee ID" required inputProps={{ maxLength: 32 }} value={person.employeeId} onChange={e => setPerson({ ...person, employeeId: e.target.value.toUpperCase() })} helperText="The employee uses this ID to sign in." />
         </DialogContent>
-        <DialogActions><Button className="ops-secondary" onClick={() => setCreating(false)}>Cancel</Button><Button type="submit" className="ops-primary" disabled={saving}>Add user</Button></DialogActions>
+        <DialogActions><Button className="ops-secondary" onClick={() => setCreating(false)}>Cancel</Button><Button type="submit" className="ops-primary" disabled={saving} startIcon={saving && <PaceLoader size="inline" label="Adding user" />}>Add user</Button></DialogActions>
       </form>
     </Dialog>}
     {removing && <Dialog open onClose={() => setRemoving(null)} fullWidth maxWidth="xs" PaperProps={{ className: 'ops-dialog' }} aria-labelledby="ops-remove-user-title">
       <DialogTitle id="ops-remove-user-title">Remove user?</DialogTitle>
       <DialogContent><DialogContentText>{removing.firstName} {removing.lastName} will lose sign-in access and be withdrawn from upcoming events. Live and completed event history will be retained.</DialogContentText></DialogContent>
-      <DialogActions><Button className="ops-secondary" onClick={() => setRemoving(null)}>Cancel</Button><Button className="ops-danger" disabled={saving} onClick={async () => {
+      <DialogActions><Button className="ops-secondary" onClick={() => setRemoving(null)}>Cancel</Button><Button className="ops-danger" disabled={saving} startIcon={saving && <PaceLoader size="inline" label="Removing user" />} onClick={async () => {
         setSaving(true);
         const saved = await removeUser(removing.id);
         setSaving(false);

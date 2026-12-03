@@ -1,3 +1,4 @@
+import PaceLoader from '../components/PaceLoader';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
@@ -39,7 +40,7 @@ export default function SignInPage() {
             setEmployeeId(event.target.value.toUpperCase());
             setError('');
           }} required autoFocus autoComplete="username" inputProps={{ maxLength: 32 }} disabled={busy} />
-          <Button fullWidth variant="contained" type="submit" disabled={busy} sx={{ mt: 2 }}>{busy ? 'Signing in…' : 'Continue'}</Button>
+          <Button fullWidth variant="contained" type="submit" disabled={busy} startIcon={busy && <PaceLoader size="inline" label="Signing in" />} sx={{ mt: 2 }}>{busy ? 'Signing in…' : 'Continue'}</Button>
         </Box>
         {!firebaseEnabled && <Box className="demo-login-note">
           <b>Demo sign-in</b>

@@ -1,3 +1,4 @@
+import PaceLoader from './components/PaceLoader';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AthletePortal from './components/AthletePortal';
@@ -32,7 +33,7 @@ function GuestOnly({ children }: { children: ReactNode }) {
 
 function AppRoutes() {
   const { loading } = useAppData();
-  if (loading) return <p role="status">Loading OFF·PACE…</p>;
+  if (loading) return <PaceLoader label="Loading OFF·PACE" />;
   return <Routes>
     <Route path="/signin" element={<GuestOnly><SignInPage /></GuestOnly>} />
     <Route element={<RequireAthlete />}>
@@ -40,10 +41,10 @@ function AppRoutes() {
       <Route path="/events" element={<Navigate to="/" replace />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
       <Route path="/athletes" element={<AthletesPage />} />
-      <Route path="/athletes/:employeeId" element={<Suspense fallback={<p role="status">Loading trophy cabinet…</p>}><AthleteProfilePage /></Suspense>} />
-      <Route path="/me" element={<Suspense fallback={<p role="status">Loading trophy cabinet…</p>}><AthleteProfilePage /></Suspense>} />
+      <Route path="/athletes/:employeeId" element={<Suspense fallback={<PaceLoader label="Loading trophy cabinet" size="section" />}><AthleteProfilePage /></Suspense>} />
+      <Route path="/me" element={<Suspense fallback={<PaceLoader label="Loading trophy cabinet" size="section" />}><AthleteProfilePage /></Suspense>} />
     </Route>
-    <Route path="/admin" element={<RequireAdmin><Suspense fallback={<p role="status">Loading admin workspace…</p>}><AdminPage /></Suspense></RequireAdmin>} />
+    <Route path="/admin" element={<RequireAdmin><Suspense fallback={<PaceLoader label="Loading admin workspace" />}><AdminPage /></Suspense></RequireAdmin>} />
     <Route path="/register" element={<Navigate to="/signin" replace />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>;

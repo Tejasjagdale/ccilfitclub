@@ -203,3 +203,46 @@
   background: linear-gradient(90deg,#79562c,#f4d596,#886539);
   box-shadow: 1px 1px 2px #271509;
 }
+.trophy-display__grid .record-shelf {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  padding: 18px 12px 12px;
+  background: radial-gradient(ellipse at 50% 0,#ffdc9580,transparent 65%);
+}
+.record-plate {
+  width: min(100%, 370px);
+  padding: 6px;
+  color: #182d40;
+  background: linear-gradient(135deg,#efd6a2,#7f5929 38%,#e1bc73 67%,#71502d);
+  border: 1px solid #704c27;
+  box-shadow: 0 5px 12px #241208a3;
+}
+.record-plate__paper {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 10px;
+  border: 3px double #ad8548;
+  background: radial-gradient(ellipse at center,#fffaf0,#eadcc1);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.record-plate__seal {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px double #e2bc76;
+  border-radius: 50%;
+  color: #f6d697;
+  background: #203d4d;
+}
+.record-plate__seal svg { width: 22px; }
+.record-plate__brand { font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.record-plate__paper h3 { font: 700 19px/1.1 Georgia,serif; }
+.record-plate__holder { font: italic 15px Georgia,serif; }
+.record-plate__value { font: 700 clamp(21px,4vw,29px)/1.2 Georgia,serif; color: #654a26; }
+.record-plate__metric { font-size: 12px; font-weight: 800; }
+.record-plate__date, .record-plate__paper p { font-size: 10px; color: #514c42; }

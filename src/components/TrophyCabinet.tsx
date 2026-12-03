@@ -2,13 +2,31 @@ import { useId, useState } from 'react';
 import { Button, Dialog, IconButton, useMediaQuery } from '@mui/material';
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import GridViewRounded from '@mui/icons-material/GridViewRounded';
-import type { CabinetAward } from '../types/domain';
+import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
+import { formatEventDate } from '../data/competitionLifecycle';
+import type { CabinetAward, EventRecord } from '../types/domain';
 import AwardShelfArt, { useAwardShelf } from './AwardShelfArt';
 import AwardViewer from './AwardViewer';
 import type { AwardKind, AwardMetal, AwardModel } from './awardGeometry';
 import './TrophyCabinet.css';
 
-type Props = { awards: CabinetAward[]; collectionName: string };
+type RecordCertificate = EventRecord & { sportName: string };
+type Props = { awards: CabinetAward[]; records: RecordCertificate[]; holder: string; collectionName: string };
+
+function RecordPlate({ record, holder }: { record: RecordCertificate; holder: string }) {
+  return <article className="record-plate">
+    <div className="record-plate__paper">
+      <span className="record-plate__seal"><VerifiedRounded /></span>
+      <span className="record-plate__brand">OFF·PACE RECORDS</span>
+      <h3>{record.recordType === 'ALL_TIME' ? 'All-time record' : 'Special record'}</h3>
+      <span className="record-plate__holder">{holder}</span>
+      <strong className="record-plate__value">{record.value}</strong>
+      <span className="record-plate__metric">{record.metric}</span>
+      <span className="record-plate__date">{record.sportName} · {formatEventDate(record.achievedAt)}</span>
+      {record.note && <p>{record.note}</p>}
+    </div>
+  </article>;
+}
 type CabinetItem = { model: AwardModel; award?: CabinetAward };
 
 const kinds: AwardKind[] = ['trophy', 'medal'];
@@ -86,7 +104,7 @@ function AwardDetails({ item, open, onClose }: { item: CabinetItem; open: boolea
   </Dialog>;
 }
 
-export default function TrophyCabinet({ awards, collectionName }: Props) {
+export default function TrophyCabinet({ awards, records, holder, collectionName }: Props) {
   const headingId = useId();
   const [preview, setPreview] = useState(false);
   const [selection, setSelection] = useState<CabinetItem | null>(null);
@@ -100,7 +118,7 @@ export default function TrophyCabinet({ awards, collectionName }: Props) {
       <header className="trophy-display__header">
         <div>
           <h2 id={headingId}>{preview ? 'Award designs' : collectionName}</h2>
-          <span className="trophy-display__count">{preview ? '6 designs' : `${awards.length} earned`}</span>
+          <span className="trophy-display__count">{preview ? '6 designs' : `${awards.length} awards · ${records.length} records`}</span>
         </div>
         <button className="trophy-display__toggle" type="button" onClick={() => setPreview(!preview)}>
           <GridViewRounded aria-hidden="true" />
@@ -109,7 +127,8 @@ export default function TrophyCabinet({ awards, collectionName }: Props) {
       </header>
       <div className="wood-case">
         <div className="wood-case__glass">
-          {items.length ? <ul className="trophy-display__grid">
+          {(items.length || (!preview && records.length)) ? <ul className="trophy-display__grid">
+            {!preview && records.map(record => <li key={`record-${record.id}`} className="record-shelf"><RecordPlate record={record} holder={holder} /></li>)}
             {items.map((item, index) => <li key={item.award?.id ?? `${item.model.kind}-${item.model.metal}`}>
               <AwardTile item={item} lazy={index >= 3} reveal={false} renderFrame={renderFrame} onOpen={() => {
                 setSelection(item);

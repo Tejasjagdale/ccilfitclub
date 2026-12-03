@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import { Button, Dialog, IconButton, useMediaQuery } from '@mui/material';
-import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import GridViewRounded from '@mui/icons-material/GridViewRounded';
 import type { CabinetAward } from '../types/domain';
@@ -43,8 +42,6 @@ function AwardTile({ item, onOpen, lazy, reveal, renderFrame }: {
   const { model, award } = item;
   return <button type="button" className="trophy-tile" aria-haspopup="dialog" onClick={onOpen}>
     <span className={`trophy-stage trophy-stage--${model.metal} trophy-stage--bay`}>
-      <span className="trophy-bay__floor" aria-hidden="true" />
-      <span className="trophy-bay__pedestal" aria-hidden="true" />
       <AwardShelfArt model={model} poster={posterFor(model)} lazy={lazy} reveal={reveal} renderFrame={renderFrame} />
     </span>
     <span className="trophy-tile__label">
@@ -53,7 +50,6 @@ function AwardTile({ item, onOpen, lazy, reveal, renderFrame }: {
         <strong>{award?.title ?? modelLabel(model)}</strong>
         {award && <span className="trophy-tile__placement">{award.placement}</span>}
       </span>
-      <span className="trophy-tile__arrow" aria-hidden="true"><ArrowForwardRounded /></span>
     </span>
   </button>;
 }
@@ -92,41 +88,38 @@ function AwardDetails({ item, open, onClose }: { item: CabinetItem; open: boolea
 
 export default function TrophyCabinet({ awards, collectionName }: Props) {
   const headingId = useId();
-  const [view, setView] = useState<'featured' | 'designs' | 'earned'>('featured');
+  const [preview, setPreview] = useState(false);
   const [selection, setSelection] = useState<CabinetItem | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const renderFrame = useAwardShelf();
   const earned = awards.map(award => ({ award, model: modelFor(award) }));
-  const featured: CabinetItem[] = kinds.map(kind => earned.find(item => item.model.kind === kind) ?? { model: { kind, metal: 'gold' } });
-  const hasMore = earned.length > featured.filter(item => item.award).length;
-  const items = view === 'designs' ? examples : view === 'earned' ? earned : featured;
-  const expanded = view !== 'featured';
+  const items = preview ? examples : earned;
 
   return <>
     <section className="trophy-display" aria-labelledby={headingId}>
       <header className="trophy-display__header">
         <div>
-          <h2 id={headingId}>{view === 'designs' ? 'Award designs' : collectionName}</h2>
-          <span className="trophy-display__count">{view === 'designs' ? '6 designs' : `${awards.length} earned`}</span>
+          <h2 id={headingId}>{preview ? 'Award designs' : collectionName}</h2>
+          <span className="trophy-display__count">{preview ? '6 designs' : `${awards.length} earned`}</span>
         </div>
-        <button className="trophy-display__toggle" type="button" onClick={() => setView(view === 'designs' ? 'featured' : 'designs')}>
+        <button className="trophy-display__toggle" type="button" onClick={() => setPreview(!preview)}>
           <GridViewRounded aria-hidden="true" />
-          {view === 'designs' ? 'Back to cabinet' : 'Preview all six'}
+          {preview ? 'Back to cabinet' : 'Preview designs'}
         </button>
       </header>
-      <ul className={`trophy-display__grid${expanded ? ' trophy-display__grid--expanded' : ''}`}>
-        {items.map((item, index) => <li key={item.award?.id ?? `${item.model.kind}-${item.model.metal}`}>
-          <AwardTile item={item} lazy={index >= 2} reveal={!expanded} renderFrame={renderFrame} onOpen={() => {
-            setSelection(item);
-            setDetailsOpen(true);
-          }} />
-        </li>)}
-      </ul>
-      {view !== 'designs' && hasMore && <div className="trophy-display__footer">
-        <button className="trophy-display__toggle" type="button" onClick={() => setView(view === 'earned' ? 'featured' : 'earned')}>
-          {view === 'earned' ? 'Show featured pair' : 'View all earned awards'}
-        </button>
-      </div>}
+      <div className="wood-case">
+        <div className="wood-case__glass">
+          {items.length ? <ul className="trophy-display__grid">
+            {items.map((item, index) => <li key={item.award?.id ?? `${item.model.kind}-${item.model.metal}`}>
+              <AwardTile item={item} lazy={index >= 3} reveal={false} renderFrame={renderFrame} onOpen={() => {
+                setSelection(item);
+                setDetailsOpen(true);
+              }} />
+            </li>)}
+          </ul> : <div className="wood-case__empty"><strong>Awaiting the first award</strong><span>Earned trophies and medals appear here.</span></div>}
+          <div className="wood-case__rail" aria-hidden="true" />
+        </div>
+      </div>
     </section>
     {selection && <AwardDetails item={selection} open={detailsOpen} onClose={() => setDetailsOpen(false)} />}
   </>;

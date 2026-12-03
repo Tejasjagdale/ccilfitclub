@@ -19,7 +19,7 @@ export default function EventDetailPage() {
   const [params, setParams] = useSearchParams();
   const { state } = useLocation();
   const eventTab = state?.eventTab;
-  const dashboard = eventTab === 'live' || eventTab === 'previous' ? `/?tab=${eventTab}` : '/';
+  const dashboard = eventTab === 'live' || eventTab === 'previous' ? `/events?tab=${eventTab}` : '/events';
   const { categories, competitions, registrations, results, matches, records, users, currentUser, register, today } = useAppData();
   const category = categories.find(item => item.id === eventId);
   const editions = competitions.filter(item => item.eventId === eventId && item.status !== 'DRAFT')

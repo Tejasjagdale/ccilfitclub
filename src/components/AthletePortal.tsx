@@ -15,7 +15,7 @@ export default function AthletePortal() {
   const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const onEvents = pathname === '/' || pathname === '/events' || pathname.startsWith('/events/');
+  const onEvents = pathname === '/events' || pathname.startsWith('/events/');
   const editionSearch = pathname.startsWith('/events/') ? search : '';
 
   useEffect(() => {
@@ -32,11 +32,11 @@ export default function AthletePortal() {
     <a className="ath-skip-link" href="#ath-main">Skip to content</a>
     <header className="ath-header">
       <div className="ath-header-inner">
-        <Link to="/" className="ath-brand" aria-label="Off Pace events">
+        <Link to="/" className="ath-brand" aria-label="Off Pace home">
           <span className="ath-brand-mark"><BoltRounded /></span><span>OFF<span className="ath-brand-dot">·</span>PACE</span>
         </Link>
         <nav className="ath-header-nav" aria-label="Athlete portal">
-          <Link to="/" aria-current={onEvents ? 'page' : undefined}><CalendarMonthOutlined />Events</Link>
+          <Link to="/events" aria-current={onEvents ? 'page' : undefined}><CalendarMonthOutlined />Events</Link>
         </nav>
         <div className="ath-header-actions">
           <ThemeToggle />

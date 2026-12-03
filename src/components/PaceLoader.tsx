@@ -5,14 +5,29 @@ type LoaderProps = {
   size?: 'screen' | 'section' | 'inline';
 };
 
+function Stride({ far = false }: { far?: boolean }) {
+  return (
+    <g className={far ? 'sprinter-far' : undefined}>
+      <g className="sprinter-thigh">
+        <path d="M35 32l9 10" strokeWidth="5.6" />
+        <path className="sprinter-shin" d="M44 42l-5 11 4 1" strokeWidth="4" />
+      </g>
+      <path className="sprinter-arm" d="M43 20l-6 9 8 2" strokeWidth="3.7" />
+    </g>
+  );
+}
+
 export default function PaceLoader({ label, size = 'screen' }: LoaderProps) {
   return (
     <span className={`pace-loader pace-loader--${size}`} role="status">
-      <svg className="pace-loader__track" viewBox="0 0 72 44" aria-hidden="true">
-        <rect className="pace-loader__lane" x="3" y="3" width="66" height="38" rx="19" />
-        <rect className="pace-loader__lane" x="8" y="8" width="56" height="28" rx="14" />
-        <rect className="pace-loader__runner" x="3" y="3" width="66" height="38" rx="19" pathLength="100" />
-        <path fill="currentColor" d="M39 12 29 24h6l-2 8 11-13h-7z" />
+      <svg className="pace-loader__art" viewBox="10 5 52 54" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+          <Stride far />
+          <path d="M34 33q2-9 9-14" strokeWidth="8" />
+          <path className="sprinter-singlet" d="m37 25 4 2" strokeWidth="2.4" />
+          <circle cx="47" cy="12.5" r="4.5" fill="currentColor" stroke="none" />
+          <Stride />
+        </g>
       </svg>
       <span className="pace-loader__label">{label}</span>
     </span>

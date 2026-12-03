@@ -210,39 +210,90 @@
   padding: 18px 12px 12px;
   background: radial-gradient(ellipse at 50% 0,#ffdc9580,transparent 65%);
 }
+/* A shallow six-sided frame, with a printable certificate on the front face. */
 .record-plate {
-  width: min(100%, 370px);
-  padding: 6px;
-  color: #182d40;
-  background: linear-gradient(135deg,#efd6a2,#7f5929 38%,#e1bc73 67%,#71502d);
-  border: 1px solid #704c27;
-  box-shadow: 0 5px 12px #241208a3;
+  width: min(100%, 320px);
+  display: block;
+  padding: 12px 10px 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  perspective: 850px;
+  color: #20374a;
 }
-.record-plate__paper {
+.record-plate:focus-visible { outline: 2px solid #ffe4a6; }
+.record-model {
+  display: block;
+  --depth: 9px;
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 12px 10px;
-  border: 3px double #ad8548;
-  background: radial-gradient(ellipse at center,#fffaf0,#eadcc1);
+  width: 100%;
+  aspect-ratio: 1.48;
+  transform-style: preserve-3d;
+  font-family: Georgia, serif;
+}
+.record-model__front, .record-model__back, .record-model__edge {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.record-model__front, .record-model__back { inset: 0; }
+.record-model__front {
+  transform: translateZ(var(--depth));
+  padding: 5px;
+  background: linear-gradient(135deg,#f7deb0,#785024 25%,#e8bd76 50%,#81572b 80%,#f8dcab);
+  border: 2px solid #4f321c;
+  box-shadow: inset 0 0 0 1px #ffe0a6;
+}
+.record-model__back {
+  transform: rotateY(180deg) translateZ(var(--depth));
+  border: 5px solid #624223;
+  background: repeating-linear-gradient(94deg,#49321f 0 2px,#543a24 3px 8px);
+}
+.record-model__edge { background: linear-gradient(90deg,#52351d,#b78b4e,#52351d); }
+.record-model__edge--left, .record-model__edge--right {
+  width: calc(2 * var(--depth)); height: 100%; top: 0; left: calc(-1 * var(--depth));
+  transform: rotateY(-90deg);
+}
+.record-model__edge--right { left: auto; right: calc(-1 * var(--depth)); transform: rotateY(90deg); }
+.record-model__edge--top, .record-model__edge--bottom {
+  width: 100%; height: calc(2 * var(--depth)); left: 0; top: calc(-1 * var(--depth));
+  transform: rotateX(90deg);
+}
+.record-model__edge--bottom { top: auto; bottom: calc(-1 * var(--depth)); transform: rotateX(-90deg); }
+.record-plate__paper {
+  container-type: inline-size;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 5%;
+  border: 4px double #a9894d;
+  background: radial-gradient(ellipse at center,#fffcf0,#e8d8b6);
   text-align: center;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
-.record-plate__seal {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 3px double #e2bc76;
-  border-radius: 50%;
-  color: #f6d697;
-  background: #203d4d;
+.record-plate__paper::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(120deg,transparent 22%,#fff9 23%,#fff0 39%);
 }
-.record-plate__seal svg { width: 22px; }
-.record-plate__brand { font-size: 9px; font-weight: 800; letter-spacing: .14em; }
-.record-plate__paper h3 { font: 700 19px/1.1 Georgia,serif; }
-.record-plate__holder { font: italic 15px Georgia,serif; }
-.record-plate__value { font: 700 clamp(21px,4vw,29px)/1.2 Georgia,serif; color: #654a26; }
-.record-plate__metric { font-size: 12px; font-weight: 800; }
-.record-plate__date, .record-plate__paper p { font-size: 10px; color: #514c42; }
+.record-plate__brand { font: 750 clamp(6px,3.2cqi,11px) Arial,sans-serif; letter-spacing: .14em; }
+.record-plate__title { font: 700 clamp(11px,6.8cqi,24px)/1.05 Georgia,serif; margin: 0; }
+.record-plate__holder { font: italic clamp(9px,5.5cqi,19px) Georgia,serif; }
+.record-plate__value { font: 700 clamp(13px,9cqi,32px)/1.1 Georgia,serif; color: #795427; }
+.record-plate__metric { font: 700 clamp(7px,4.4cqi,15px) Arial,sans-serif; }
+.record-plate__date { font: clamp(6px,3.3cqi,11px) Arial,sans-serif; color: #514c42; }
+.record-plate__seal {
+  position: absolute; bottom: 5%; right: 3%; display: grid; place-items: center;
+  width: 13%; aspect-ratio: 1; border: 3px double #e2bc76; border-radius: 50%;
+  color: #f6d697; background: #203d4d;
+}
+.record-plate__seal svg { width: 60%; height: auto; }
+.record-inspect { padding: 24px 18px; color: var(--pace-ink); }
+.record-inspect h2 { margin: 0 32px 16px 0; font-size: 20px; }
+.record-inspect__stage { perspective: 1000px; padding: 24px 12%; background: radial-gradient(#536047,#19271e); color: #20374a; }
+.record-inspect__control { display: grid; gap: 8px; margin-top: 18px; font-size: 13px; text-align: center; }
+.record-inspect__control input { width: 100%; accent-color: #a9894d; }
+.record-inspect p { font-size: 13px; overflow-wrap: anywhere; }

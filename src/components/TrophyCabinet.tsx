@@ -13,19 +13,50 @@ import './TrophyCabinet.css';
 type RecordCertificate = EventRecord & { sportName: string };
 type Props = { awards: CabinetAward[]; records: RecordCertificate[]; holder: string; collectionName: string };
 
+function CertificateModel({ record, holder, angle = -9 }: { record: RecordCertificate; holder: string; angle?: number }) {
+  return <span className="record-model" style={{ transform: `rotateX(4deg) rotateY(${angle}deg)` }}>
+    <span className="record-model__back" aria-hidden="true" />
+    <span className="record-model__edge record-model__edge--left" aria-hidden="true" />
+    <span className="record-model__edge record-model__edge--right" aria-hidden="true" />
+    <span className="record-model__edge record-model__edge--top" aria-hidden="true" />
+    <span className="record-model__edge record-model__edge--bottom" aria-hidden="true" />
+    <span className="record-model__front">
+      <span className="record-plate__paper">
+        <span className="record-plate__brand">OFF·PACE RECORDS</span>
+        <span className="record-plate__title">{record.recordType === 'ALL_TIME' ? 'Certificate of Record' : 'Certificate of Achievement'}</span>
+        <span className="record-plate__holder">{holder}</span>
+        <strong className="record-plate__value">{record.value}</strong>
+        <span className="record-plate__metric">{record.metric}</span>
+        <span className="record-plate__date">{record.sportName} · {formatEventDate(record.achievedAt)}</span>
+        <span className="record-plate__seal" aria-hidden="true"><VerifiedRounded /></span>
+      </span>
+    </span>
+  </span>;
+}
+
 function RecordPlate({ record, holder }: { record: RecordCertificate; holder: string }) {
-  return <article className="record-plate">
-    <div className="record-plate__paper">
-      <span className="record-plate__seal"><VerifiedRounded /></span>
-      <span className="record-plate__brand">OFF·PACE RECORDS</span>
-      <h3>{record.recordType === 'ALL_TIME' ? 'All-time record' : 'Special record'}</h3>
-      <span className="record-plate__holder">{holder}</span>
-      <strong className="record-plate__value">{record.value}</strong>
-      <span className="record-plate__metric">{record.metric}</span>
-      <span className="record-plate__date">{record.sportName} · {formatEventDate(record.achievedAt)}</span>
-      {record.note && <p>{record.note}</p>}
-    </div>
-  </article>;
+  const [open, setOpen] = useState(false);
+  const [angle, setAngle] = useState(-12);
+  const heading = useId();
+  return <>
+    <button type="button" className="record-plate" aria-haspopup="dialog"
+      aria-label={`Inspect certificate: ${record.metric}`} onClick={() => { setAngle(-12); setOpen(true); }}>
+      <CertificateModel record={record} holder={holder} />
+    </button>
+    <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm" aria-labelledby={heading}
+      PaperProps={{ className: 'trophy-detail' }}>
+      <IconButton className="trophy-detail__close" aria-label="Close certificate" onClick={() => setOpen(false)}><CloseRounded /></IconButton>
+      <div className="record-inspect">
+        <h2 id={heading}>{record.metric}</h2>
+        <div className="record-inspect__stage"><CertificateModel record={record} holder={holder} angle={angle} /></div>
+        <label className="record-inspect__control">Rotate certificate
+          <input type="range" min="-180" max="180" value={angle} onChange={event => setAngle(Number(event.target.value))} />
+        </label>
+        <p><strong>{holder}</strong> · {record.value} · {record.sportName} · {formatEventDate(record.achievedAt)}</p>
+        {record.note && <p>{record.note}</p>}
+      </div>
+    </Dialog>
+  </>;
 }
 type CabinetItem = { model: AwardModel; award?: CabinetAward };
 

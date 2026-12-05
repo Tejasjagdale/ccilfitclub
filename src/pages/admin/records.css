@@ -39,3 +39,10 @@
 @media (max-width: 685px) {
   .ops-record-table td.ops-record-actions { grid-column: 1 / -1; justify-self: end; width: auto; }
 }
+
+
+.ops-finish-time { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
+.ops-finish-time > span { color: var(--ops-muted); font-size: 20px; font-weight: 750; }
+.ops-finish-time .MuiInputBase-input { text-align: center; font-variant-numeric: tabular-nums; }
+.ops-finish-time .MuiInputBase-input::placeholder { opacity: .55; }
+@media (max-width: 480px) { .ops-finish-time { gap: 4px; } }

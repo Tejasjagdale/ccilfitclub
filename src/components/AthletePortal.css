@@ -328,13 +328,13 @@
   .ath-hero__art { width: 100%; }
 }
 
-.ath-event-browser .ath-event-row[class*='pace-tone-'] {
+:is(.ath-event-browser, .participation) .ath-sport-card[class*='pace-tone-'] {
   border-color: color-mix(in srgb, var(--pace-tone-ink) 36%, var(--ath-paper));
   border-inline-start: 5px solid var(--pace-tone-ink);
   background: linear-gradient(115deg, color-mix(in srgb, var(--pace-tone-ink) 25%, var(--ath-paper)), color-mix(in srgb, var(--pace-tone-ink) 9%, var(--ath-paper)));
 }
-.ath-event-browser .ath-event-row .pace-sport-icon { color: white; background: var(--pace-tone-ink); }
-.ath-event-browser .ath-event-row:hover, .ath-event-browser .ath-event-row:focus-within { box-shadow: inset 0 0 0 1px var(--pace-tone-ink); }
+.ath-sport-card .pace-sport-icon { color: white; background: var(--pace-tone-ink); }
+.ath-sport-card:hover, .ath-sport-card:focus-visible { box-shadow: inset 0 0 0 1px var(--pace-tone-ink); }
 .ath-event-browser .ath-event-identity h3 { font-size: 1.15rem; }
 .ath-event-browser [role='tabpanel'] > .ath-empty { grid-column: 1 / -1; }
 

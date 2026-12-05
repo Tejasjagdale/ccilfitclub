@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import TrophyCabinet from '../components/TrophyCabinet';
-import { SportIcon } from '../components/SportIcon';
+import { SportIcon, sportStyle } from '../components/SportIcon';
 import { useAppData } from '../context/AppDataContext';
 import { podiumAwards } from '../data/podiumAwards';
 import { athleteName, eventLink } from '../data/athleteEvents';
@@ -43,7 +43,7 @@ export default function AthleteProfilePage() {
           const sport = categories.find(category => category.id === event.eventId);
           const date = event.startAt || event.endAt;
           const wins = games.filter(game => game.winnerId === person.id).length;
-          return <li key={event.id}><Link to={eventLink(event)}>
+          return <li key={event.id}><Link className={`ath-sport-card pace-tone-${sportStyle(event.eventId).color}`} to={eventLink(event)}>
             <SportIcon sport={event.eventId} />
             <div className="participation__body">
               <small>{[sport?.name, event.quarter, event.year].filter(Boolean).join(' · ')}</small>

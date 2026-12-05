@@ -62,7 +62,7 @@ export default function HomePage() {
       : group === 'live' ? `${roster.length} registered` : formatEventDate(editionDate(event));
     const href = eventLink(event);
 
-    return <article className={`ath-event-row pace-tone-${sportStyle(event.eventId).color}`} key={event.id}>
+    return <article className={`ath-event-row ath-sport-card pace-tone-${sportStyle(event.eventId).color}`} key={event.id}>
       <div className="ath-event-row-top">
         <SportIcon sport={event.eventId} />
         <div className="ath-event-identity">

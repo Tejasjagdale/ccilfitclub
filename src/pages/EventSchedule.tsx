@@ -13,6 +13,7 @@ export default function EventSchedule({ initialSport, onClose, onCreated }: Prop
   const { categories, createCompetition } = useAppData();
   const [sport, setSport] = useState<CreatableSport>(initialSport ?? 'HYROX');
   const [name, setName] = useState<string | null>(null);
+  const [stations, setStations] = useState<string[]>([]);
   const [deadline, setDeadline] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -23,7 +24,7 @@ export default function EventSchedule({ initialSport, onClose, onCreated }: Prop
     if (!eventName.trim()) { setError('Enter an event name.'); return; }
     if (!validDay(deadline)) { setError('Choose a valid registration deadline.'); return; }
     setSaving(true);
-    const id = await createCompetition(sport, eventName, deadline);
+    const id = await createCompetition(sport, eventName, deadline, sport === 'HYROX' ? stations : []);
     setSaving(false);
     if (!id) { setError('The event could not be saved.'); return; }
     onCreated(id);
@@ -50,6 +51,13 @@ export default function EventSchedule({ initialSport, onClose, onCreated }: Prop
         <div className="ops-dialog-fields">
           <TextField fullWidth label="Event name" required value={eventName}
             onChange={e => { setName(e.target.value); setError(''); }} />
+          {sport === 'HYROX' && <>
+            <TextField label="Number of stations" type="number" inputProps={{ min: 0, max: 64 }} value={stations.length}
+              helperText="Choose 0 for a finish-time event."
+              onChange={e => setStations(Array.from({ length: Math.max(0, Math.min(64, Number(e.target.value) || 0)) }, (_, i) => stations[i] ?? 'Station ' + (i + 1)))} />
+            {stations.map((station, index) => <TextField key={index} required label={'Station ' + (index + 1)} value={station}
+              inputProps={{ maxLength: 64 }} onChange={e => setStations(stations.map((v, i) => i === index ? e.target.value : v))} />)}
+          </>}
           <TextField fullWidth label="Registration deadline" type="date" required InputLabelProps={{ shrink: true }}
             value={deadline} onChange={e => { setDeadline(e.target.value); setError(''); }}
             helperText="Registration closes at the end of this date (IST). Past dates make the event ready to start." />

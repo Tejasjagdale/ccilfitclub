@@ -9,7 +9,7 @@ import HistoryRounded from '@mui/icons-material/HistoryRounded';
 import SensorsRounded from '@mui/icons-material/SensorsRounded';
 import { useAppData } from '../context/AppDataContext';
 import EventHero from '../components/EventHero';
-import { SportIcon } from '../components/SportIcon';
+import { SportIcon, sportStyle } from '../components/SportIcon';
 import { athleteName, editionDate, eventLink, standingsStage } from '../data/athleteEvents';
 import { formatEventDate, registrationOpen } from '../data/competitionLifecycle';
 import type { Competition, CompetitionResult, Registration } from '../types/domain';
@@ -62,7 +62,7 @@ export default function HomePage() {
       : group === 'live' ? `${roster.length} registered` : formatEventDate(editionDate(event));
     const href = eventLink(event);
 
-    return <article className="ath-event-row" key={event.id}>
+    return <article className={`ath-event-row pace-tone-${sportStyle(event.eventId).color}`} key={event.id}>
       <div className="ath-event-row-top">
         <SportIcon sport={event.eventId} />
         <div className="ath-event-identity">

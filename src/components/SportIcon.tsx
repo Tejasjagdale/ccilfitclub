@@ -10,7 +10,8 @@ const sportStyles = {
   MARATHON: { icon: DirectionsRunRounded, color: 'peach', format: 'Timed performance' },
   CHESS: { icon: null, color: 'violet', format: 'Knockout' },
   CARROM: { icon: RadioButtonCheckedRounded, color: 'blue', format: 'Knockout' },
-  TABLE_TENNIS: { icon: SportsTennisRounded, color: 'blue', format: 'Knockout' },
+  ZENGA: { icon: SportsEsportsOutlined, color: 'amber', format: 'Competition' },
+  TABLE_TENNIS: { icon: SportsTennisRounded, color: 'sky', format: 'Knockout' },
 };
 
 export function sportStyle(sport: string) {

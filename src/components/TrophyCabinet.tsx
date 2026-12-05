@@ -93,6 +93,9 @@ function AwardTile({ item, onOpen, lazy, reveal, renderFrame }: {
     <span className={`trophy-stage trophy-stage--${model.metal} trophy-stage--bay`}>
       <AwardShelfArt model={model} poster={posterFor(model)} lazy={lazy} reveal={reveal} renderFrame={renderFrame} />
     </span>
+    {award && <span className="award-plaque">
+      <small>{award.event}</small><strong>{award.title}</strong><span>{award.placement}</span>
+    </span>}
   </button>;
 }
 
@@ -152,14 +155,14 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
       <div className="wood-case">
         <div className="wood-case__interior">
           {(items.length || (!preview && records.length)) ? <ul className="trophy-display__grid">
-            {!preview && records.map(record => <li key={'record-' + record.id}>
-              <RecordPlate record={record} holder={holder} />
-            </li>)}
             {items.map((item, index) => <li key={item.award?.id ?? `${item.model.kind}-${item.model.metal}`}>
               <AwardTile item={item} lazy={index >= 3} reveal renderFrame={renderFrame} onOpen={() => {
                 setSelection(item);
                 setDetailsOpen(true);
               }} />
+            </li>)}
+            {!preview && records.map(record => <li key={'record-' + record.id}>
+              <RecordPlate record={record} holder={holder} />
             </li>)}
           </ul> : <div className="wood-case__empty"><strong>Awaiting the first award</strong><span>Earned trophies and medals appear here.</span></div>}
         </div>

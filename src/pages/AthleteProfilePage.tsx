@@ -53,7 +53,7 @@ export default function AthleteProfilePage() {
                 {!result && !games.length && <span>{event.status === 'COMPLETED' ? 'Registered · result unavailable' : 'Registered'}</span>}
                 {games.length > 0 && <span>{wins}W · {games.length - wins}L</span>}
                 {result && <><span>{result.stage} · {result.scoreLabel} <b>{result.score}</b></span>
-                  {result.rank > 0 && <span>Rank #{result.rank} in stage</span>}
+                  {result.rank > 0 && <span className="participation__rank">#{result.rank} in stage</span>}
                   {result.status === 'PENDING' && <span>Provisional</span>}</>}
               </div>
             </div><ArrowForwardRounded className="participation__arrow" />

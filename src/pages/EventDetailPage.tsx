@@ -101,6 +101,7 @@ export default function EventDetailPage() {
             <Select
               aria-label="Event edition"
               className="ath-edition-select-input"
+              variant="outlined"
               value={edition.id}
               onChange={e => setParams({ competition: e.target.value }, { preventScrollReset: true, state })}
               IconComponent={ExpandMoreRounded}

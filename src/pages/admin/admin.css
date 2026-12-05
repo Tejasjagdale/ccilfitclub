@@ -307,3 +307,6 @@
 }
 
 .ops-dashboard-grid--full { grid-template-columns: minmax(0, 1fr); }
+
+.ops-athlete-link { color: inherit; text-decoration: none; }
+.ops-athlete-link:hover { color: var(--ops-green); text-decoration: underline; text-underline-offset: 3px; }

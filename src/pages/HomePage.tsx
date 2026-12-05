@@ -10,7 +10,7 @@ import SensorsRounded from '@mui/icons-material/SensorsRounded';
 import { useAppData } from '../context/AppDataContext';
 import EventHero from '../components/EventHero';
 import { SportIcon, sportStyle } from '../components/SportIcon';
-import { athleteName, editionDate, eventLink, standingsStage } from '../data/athleteEvents';
+import { athleteName, athleteProfileLink, editionDate, eventLink, standingsStage } from '../data/athleteEvents';
 import { formatEventDate, registrationOpen } from '../data/competitionLifecycle';
 import type { Competition, CompetitionResult, Registration } from '../types/domain';
 
@@ -84,7 +84,7 @@ export default function HomePage() {
             return <li key={rank} className={`ath-podium-place ath-podium-place--${rank}`}>
               <span className={`ath-podium-rank ath-podium-rank--${rank}`} aria-label={`Place ${rank}`}>{rank}</span>
               <span className="ath-podium-names">
-                {finishers.map(score => <span key={score.id}>{athleteName(people.get(score.userId))}</span>)}
+                {finishers.map(score => { const person = people.get(score.userId); return <Link key={score.id} to={athleteProfileLink(person)} onClick={event => event.stopPropagation()}>{athleteName(person)}</Link>; })}
               </span>
             </li>;
           }) : <li className="ath-podium-empty">Podium results unavailable</li>}

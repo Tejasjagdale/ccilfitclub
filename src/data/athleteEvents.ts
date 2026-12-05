@@ -25,3 +25,7 @@ export function standingsStage(results: CompetitionResult[], hasMatches: boolean
   return results.reduce<CompetitionResult | undefined>((latest, result) =>
     !latest || result.updatedAt > latest.updatedAt ? result : latest, undefined)?.stage;
 }
+
+export function athleteProfileLink(user?: AppUser) {
+  return user ? `/athletes/${encodeURIComponent(user.employeeId || user.id)}` : '/athletes';
+}

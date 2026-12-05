@@ -1,3 +1,4 @@
+import StationBoard from '../../components/StationBoard';
 import PaceLoader from '../../components/PaceLoader';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, MenuItem, TextField } from '@mui/material';
@@ -89,6 +90,7 @@ export default function EventScoring({ event, category, entrants, notify }: Prop
     setWinner(''); setOpponent(''); setWinnerScore(''); setOpponentScore(''); setError('');
   }
 
+  if (event.stations?.length) return <StationBoard key={event.id} event={event} edit />;
   return <section className="ops-panel ops-inset" aria-labelledby="ops-score-title">
     <div className="ops-panel-heading"><div><h2 id="ops-score-title">{complete ? 'Final results' : knockout ? 'Match scoring' : 'Performance scoring'}</h2>
       <p>{knockout ? 'Record who won and the score for each player.' : timed ? 'Record finish times. Rankings update automatically.' : 'Record results for registered participants.'}</p></div>

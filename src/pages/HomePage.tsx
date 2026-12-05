@@ -2,7 +2,7 @@ import { Tab, Tabs } from '@mui/material';
 import { Link, useSearchParams } from 'react-router-dom';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
-import CheckRounded from '@mui/icons-material/CheckRounded';
+import RegisteredEvent from '../components/RegisteredEvent';
 import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
 import HistoryRounded from '@mui/icons-material/HistoryRounded';
@@ -75,7 +75,7 @@ export default function HomePage() {
           <span><CalendarMonthOutlined />{date}</span>
           {winners.length > 0 && <span><EmojiEventsOutlined />{winners.length === 1 ? 'Winner' : 'Winners'} · {winners.join(', ')}</span>}
         </div>
-        {group === 'registration' ? joined ? <span className="ath-status ath-status-open" role="status"><CheckRounded />Registered</span>
+        {group === 'registration' ? joined ? <RegisteredEvent competitionId={event.id} name={event.name} />
           : eligible ? <button className="ath-action" type="button" onClick={() => register(event.id, currentUser.id)} disabled={full}
             aria-label={full ? `${event.name} is full` : `Register for ${event.name}`}>{full ? 'Event full' : 'Register'}{!full && <ArrowForwardRounded />}</button>
             : <span className="ath-text-action" aria-hidden="true">View event <ArrowForwardRounded /></span>

@@ -151,7 +151,7 @@ flowchart TD
 
 - The form accepts past, present, and future calendar dates and requires a non-blank name. The display name is trimmed on save. New editions derive their quarter and year from the deadline. They use the selected sport’s description, have no capacity limit, and get start and end timestamps when the admin starts and ends them.
 - A deadline edit can also use a past date. If the new deadline predates the stored opening date, the opening date moves back to that deadline so the stored window stays ordered. Existing registration timestamps keep their original values.
-- Registration checks the exact edition, the signed-in active athlete, the IST window, available capacity, and whether the athlete is already registered. A capacity of `0` means unlimited.
+- Registration checks the exact edition, the signed-in active athlete, the IST window, available capacity, and whether the athlete is already registered. A capacity of `0` means unlimited. While registration is open, a registered athlete can select **Unregister** on the event card or detail page. This removes their active roster entry, frees their spot, and lets them register again if space is available.
 - Firestore stores the opening as inclusive midnight IST and the deadline as exclusive midnight IST of the following day. It checks the server request time against those bounds. The client uses the corresponding `YYYY-MM-DD` keys for display and lifecycle decisions.
 - Ending a live edition marks its saved results `FINAL` and closes score entry. Cancelled editions leave the active dashboard tabs. Draft editions are excluded from athlete edition views.
 

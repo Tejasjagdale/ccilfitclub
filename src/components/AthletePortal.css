@@ -386,22 +386,146 @@
 .ath-podium-names a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 
-/* Previous event cards: show the podium as a vertical stack. */
+/* Compact event podium: first and second side by side, third below. */
 .ath-podium {
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
+  gap: 5px;
   width: 100%;
 }
 .ath-podium-place,
 .ath-podium-place--1 {
   flex: 0 0 auto;
   flex-direction: row;
+  align-items: center;
   justify-content: flex-start;
-  gap: 10px;
-  min-height: 54px;
-  padding: 9px 12px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 9px;
   text-align: left;
 }
+.ath-podium-place--3 { grid-column: 1 / -1; }
+.ath-podium-rank,
+.ath-podium-place--1 .ath-podium-rank {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  box-shadow: none;
+}
 .ath-podium-names {
+  font-size: 11px;
+  line-height: 1.2;
   text-align: left;
+}
+
+
+/* Event edition picker and combined results panel. */
+.ath-edition-select {
+  width: min(240px, 36vw);
+  max-width: none;
+  min-width: 180px;
+}
+.ath-edition-select-input.MuiInputBase-root {
+  width: 100%;
+  border: 1px solid var(--pace-line);
+  border-radius: 10px;
+  color: var(--ath-ink);
+  background: linear-gradient(135deg, var(--pace-inset), var(--pace-paper));
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.ath-edition-select-input.MuiInputBase-root:hover {
+  border-color: var(--pace-accent);
+  background: var(--pace-inset);
+}
+.ath-edition-select-input.Mui-focused {
+  border-color: var(--pace-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pace-accent) 22%, transparent);
+}
+.ath-edition-select-input .MuiSelect-select {
+  min-height: 0;
+  padding: 8px 34px 8px 11px !important;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.ath-edition-select-input .MuiSelect-icon {
+  right: 8px;
+  color: var(--ath-muted);
+}
+.ath-edition-select-input .MuiOutlinedInput-notchedOutline { border: 0; }
+.ath-edition-menu.MuiPaper-root {
+  margin-top: 6px;
+  border: 1px solid var(--pace-line);
+  border-radius: 12px;
+  color: var(--ath-ink);
+  background: var(--pace-paper);
+  box-shadow: 0 14px 35px #0005;
+}
+.ath-edition-menu .MuiMenuItem-root {
+  min-height: 40px;
+  padding: 8px 12px;
+  color: var(--ath-ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+.ath-edition-menu .MuiMenuItem-root:hover,
+.ath-edition-menu .MuiMenuItem-root.Mui-selected {
+  background: var(--pace-soft);
+}
+.ath-edition-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+.ath-edition-option small {
+  flex: 0 0 auto;
+  color: var(--ath-muted);
+  font-size: 10px;
+  font-weight: 650;
+}
+.ath-standings .ath-participants--combined {
+  margin: 0;
+  border-top: 1px solid var(--ath-line);
+}
+.ath-participants-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 17px 8px;
+  color: var(--ath-ink);
+  font-size: 12px;
+  font-weight: 850;
+}
+.ath-participants-heading > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ath-participants-heading svg {
+  color: var(--ath-green);
+  font-size: 17px;
+}
+.ath-participants-heading > b {
+  color: var(--ath-muted);
+  font-size: 11px;
+}
+.ath-standings .ath-participants--combined .ath-empty {
+  border-top: 0;
+  padding-top: 4px;
+}
+@media (max-width: 600px) {
+  .ath-edition-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .ath-panel-heading:has(.ath-edition-select) {
+    flex-wrap: wrap;
+  }
+  .ath-edition-select {
+    margin-left: 45px;
+  }
 }

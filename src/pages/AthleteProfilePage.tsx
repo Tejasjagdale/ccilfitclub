@@ -46,7 +46,7 @@ export default function AthleteProfilePage() {
           return <li key={event.id}><Link className={`ath-sport-card pace-tone-${sportStyle(event.eventId).color}`} to={eventLink(event)}>
             <SportIcon sport={event.eventId} />
             <div className="participation__body">
-              <small>{[sport?.name, event.quarter, event.year].filter(Boolean).join(' · ')}</small>
+              <small>{sport?.name ?? event.eventId}</small>
               <h3>{event.name}</h3>
               <p>{[date && formatEventDate(date), event.venue, statusLabel[event.status]].filter(Boolean).join(' · ')}</p>
               <div className="participation__result">

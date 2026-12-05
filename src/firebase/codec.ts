@@ -1,3 +1,4 @@
+import { editionName } from '../data/athleteEvents';
 import type { AppData } from '../data/appData';
 import type { AppUser, CabinetAward, Competition, CompetitionResult, EventCategory, EventRecord, Registration } from '../types/domain';
 
@@ -5,7 +6,7 @@ type Keyed<T> = Record<string, T>;
 type PersonRow = [first: string, last: string, status: 'A' | 'R' | 'X', department?: string, team?: string, joined?: string];
 type AwardRow = [event: string, title: string, date: string, type: CabinetAward['type'], placement: string, detail: string, finish?: string];
 type EventRow = {
-  k: string; n: string; q: string; b: number; d: number; s: Competition['status']; c: number;
+  k: string; n: string; b: number; d: number; s: Competition['status']; c: number;
   v?: string; i?: string; t?: string; z?: string; a?: string;
 };
 type RecordRow = [sport: string, holder: string, edition: string | null, type: 'A' | 'U', metric: string, value: string, date: string, note?: string, verifier?: string];
@@ -76,7 +77,7 @@ export function decodeDirectory(doc: DirectoryDoc | undefined, employeeIds: Keye
 
 export function encodeEvents(data: AppData): EventsDoc {
   const e = keyed(data.competitions, event => event.id, (event): EventRow => ({
-    k: event.eventId, n: event.name, q: event.quarter + event.year,
+    k: event.eventId, n: event.name,
     b: midnight(event.registrationStart) || 0, d: (midnight(event.registrationDeadline) + day) || 0,
     s: event.status, c: event.capacity,
     ...(event.venue && { v: event.venue }), ...(event.description && { i: event.description }),
@@ -88,7 +89,7 @@ export function encodeEvents(data: AppData): EventsDoc {
 
 export function decodeEvents(doc: EventsDoc | undefined) {
   const competitions: Competition[] = Object.entries(doc?.e ?? {}).map(([id, event]) => ({
-    id, eventId: event.k, name: event.n, quarter: event.q.slice(0, 2), year: Number(event.q.slice(2)),
+    id, eventId: event.k, name: editionName(event.n),
     registrationStart: dayFromTimestamp(event.b), registrationDeadline: dayFromTimestamp(event.d, -1),
     status: event.s, capacity: event.c, venue: event.v ?? '', description: event.i ?? '',
     startAt: event.t ?? '', endAt: event.z ?? '', createdBy: event.a ?? adminId,

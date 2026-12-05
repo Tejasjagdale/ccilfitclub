@@ -305,3 +305,5 @@
   .ops-page-title { flex-wrap: wrap; }
   .ops-page-title h1 { font-size: 32px; }
 }
+
+.ops-dashboard-grid--full { grid-template-columns: minmax(0, 1fr); }

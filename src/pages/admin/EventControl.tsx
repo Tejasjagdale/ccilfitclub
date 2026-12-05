@@ -18,7 +18,7 @@ import RecordDialog from './RecordDialog';
 interface Props { event: Competition; onBack: () => void; notify: (message: string) => void }
 
 export default function EventControl({ event, onBack, notify }: Props) {
-  const { categories, registrations, users, today, setCompetitionStatus, deleteEdition, updateDeadline, register } = useAppData();
+  const { categories, registrations, users, today, setCompetitionStatus, deleteEdition, updateEvent, register } = useAppData();
   const [addingParticipant, setAddingParticipant] = useState(false);
   const [participantId, setParticipantId] = useState('');
   const [registering, setRegistering] = useState(false);
@@ -27,6 +27,8 @@ export default function EventControl({ event, onBack, notify }: Props) {
   const [confirm, setConfirm] = useState<'end' | 'cancel' | 'delete' | null>(null);
   const [editing, setEditing] = useState(false);
   const [addingRecord, setAddingRecord] = useState(false);
+  const [eventName, setEventName] = useState(event.name);
+  const [savingEvent, setSavingEvent] = useState(false);
   const [deadline, setDeadline] = useState(event.registrationDeadline);
   const [error, setError] = useState('');
   const category = categories.find(c => c.id === event.eventId);
@@ -50,15 +52,20 @@ export default function EventControl({ event, onBack, notify }: Props) {
     { title: 'Completed', description: finished && event.endAt ? formatEventDate(event.endAt) : 'Finalize results' },
   ];
 
-  async function saveDeadline(e: FormEvent) {
+  async function saveEvent(e: FormEvent) {
     e.preventDefault();
-    if (!validDay(deadline)) {
+    if (!eventName.trim()) { setError('Enter an event name.'); return; }
+    if (editable && !validDay(deadline)) {
       setError('Choose a valid registration deadline.');
       return;
     }
-    if (!await updateDeadline(event.id, deadline)) { setError('The deadline could not be changed.'); return; }
-    setEditing(false);
-    notify('Registration deadline updated.');
+    if (savingEvent) return;
+    setSavingEvent(true);
+    try {
+      if (!await updateEvent(event.id, eventName, editable ? deadline : undefined)) { setError('The event could not be updated.'); return; }
+      setEditing(false);
+      notify('Event updated.');
+    } finally { setSavingEvent(false); }
   }
 
   async function confirmAction() {
@@ -73,7 +80,7 @@ export default function EventControl({ event, onBack, notify }: Props) {
     <section className="ops-panel ops-event-header">
       <div className="ops-event-title">
         <SportIcon sport={event.eventId} />
-        <div><div className="ops-event-kicker">{category?.name ?? event.eventId} · {event.quarter} {event.year}</div><h1>{event.name}</h1></div>
+        <div><div className="ops-event-kicker">{category?.name ?? event.eventId}</div><h1>{event.name}</h1></div>
         <span className={`ops-badge ops-badge-${status.toLowerCase()}`}><i />{statusLabel[status]}</span>
       </div>
       <div className="ops-event-actions">
@@ -84,7 +91,7 @@ export default function EventControl({ event, onBack, notify }: Props) {
         {live && <Button className="ops-primary" startIcon={<StopRounded />} onClick={() => setConfirm('end')}>End event</Button>}
         <button type="button" className="ops-icon-button" aria-label="More event actions" aria-haspopup="menu" aria-expanded={Boolean(menu)} onClick={e => setMenu(e.currentTarget)}><MoreHorizRounded /></button>
         <Menu anchorEl={menu} open={Boolean(menu)} onClose={() => setMenu(null)} className="ops-popup">
-          {editable && <MenuItem onClick={() => { setDeadline(event.registrationDeadline); setEditing(true); setError(''); setMenu(null); }}>Edit registration deadline</MenuItem>}
+          <MenuItem onClick={() => { setEventName(event.name); setDeadline(event.registrationDeadline); setEditing(true); setError(''); setMenu(null); }}>Edit event</MenuItem>
           {!finished && !cancelled && <MenuItem onClick={() => { setConfirm('cancel'); setMenu(null); }}>Cancel event</MenuItem>}
           <MenuItem onClick={() => { setConfirm('delete'); setMenu(null); }}>Delete event</MenuItem>
         </Menu>
@@ -140,14 +147,15 @@ export default function EventControl({ event, onBack, notify }: Props) {
     {addingRecord && <RecordDialog initialEdition={event} onClose={() => setAddingRecord(false)} onSaved={(_, replaced) => {
       setAddingRecord(false); notify(replaced ? 'Record replaced.' : 'Record published.');
     }} />}
-    {editing && <Dialog open onClose={() => setEditing(false)} fullWidth maxWidth="xs" PaperProps={{ className: 'ops-dialog' }} aria-labelledby="ops-deadline-title">
-      <form onSubmit={saveDeadline}>
-        <DialogTitle id="ops-deadline-title">Edit registration deadline</DialogTitle>
+    {editing && <Dialog open onClose={() => { if (!savingEvent) setEditing(false); }} fullWidth maxWidth="xs" PaperProps={{ className: 'ops-dialog' }} aria-labelledby="ops-edit-event-title">
+      <form onSubmit={saveEvent}>
+        <DialogTitle id="ops-edit-event-title">Edit event</DialogTitle>
         <DialogContent>
           {error && <Alert severity="error" className="ops-form-alert">{error}</Alert>}
-          <TextField type="date" label="Registration deadline" fullWidth required value={deadline} onChange={e => setDeadline(e.target.value)} InputLabelProps={{ shrink: true }} helperText="Registration closes at the end of this date (IST)." />
+          <TextField label="Event name" fullWidth required value={eventName} onChange={e => setEventName(e.target.value)} sx={{ mb: 2, mt: 1 }} />
+          {editable && <TextField type="date" label="Registration deadline" fullWidth required value={deadline} onChange={e => setDeadline(e.target.value)} InputLabelProps={{ shrink: true }} helperText="Registration closes at the end of this date (IST)." />}
         </DialogContent>
-        <DialogActions><Button className="ops-secondary" onClick={() => setEditing(false)}>Cancel</Button><Button className="ops-primary" type="submit">Save deadline</Button></DialogActions>
+        <DialogActions><Button className="ops-secondary" disabled={savingEvent} onClick={() => setEditing(false)}>Cancel</Button><Button className="ops-primary" type="submit" disabled={savingEvent}>{savingEvent ? 'Saving…' : 'Save changes'}</Button></DialogActions>
       </form>
     </Dialog>}
     {confirm && <Dialog open onClose={() => setConfirm(null)} fullWidth maxWidth="xs" PaperProps={{ className: 'ops-dialog' }} aria-labelledby="ops-confirm-event-title">

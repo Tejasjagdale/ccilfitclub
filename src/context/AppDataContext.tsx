@@ -260,7 +260,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       return setData(d => {
         const competition = d.competitions.find(c => c.id === competitionId);
         const user = d.users.find(u => u.id === userId);
-        if (!competition || !registrationOpen(competition, eventDay()) || d.currentUserId !== userId ||
+        if (!competition || !registrationOpen(competition, eventDay()) || (d.currentUserId !== userId && !isAdminSession(d)) ||
           user?.role !== 'ATHLETE' || user.status !== 'ACTIVE' || isEntrant(d, competitionId, userId)) return d;
         const count = d.registrations.filter(r => r.competitionId === competitionId && r.status === 'REGISTERED').length;
         if (competition.capacity > 0 && count >= competition.capacity) return d;

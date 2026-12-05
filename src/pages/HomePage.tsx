@@ -75,13 +75,19 @@ export default function HomePage() {
         </div>
         {group !== 'live' && <span className="ath-event-deadline"><CalendarMonthOutlined />{date}</span>}
       </div>
-      <div className={`ath-event-row-bottom${group === 'registration' ? ' ath-event-row-bottom--registration' : ''}`}>
+      <div className={`ath-event-row-bottom${group === 'registration' ? ' ath-event-row-bottom--registration' : group === 'previous' ? ' ath-event-row-bottom--previous' : ''}`}>
         {group === 'live' && <div className="ath-event-meta"><span>{date}</span></div>}
         {group === 'previous' && <ol className="ath-podium" aria-label="Top three finishers">
-          {podium.length ? podium.map(score => <li key={score.id}>
-            <span className={`ath-podium-rank ath-podium-rank--${score.rank}`} aria-label={`Place ${score.rank}`}>{score.rank}</span>
-            <span>{athleteName(people.get(score.userId))}</span>
-          </li>) : <li className="ath-podium-empty">Podium results unavailable</li>}
+          {podium.length ? [1, 2, 3].map(rank => {
+            const finishers = podium.filter(score => score.rank === rank);
+            if (!finishers.length) return null;
+            return <li key={rank} className={`ath-podium-place ath-podium-place--${rank}`}>
+              <span className={`ath-podium-rank ath-podium-rank--${rank}`} aria-label={`Place ${rank}`}>{rank}</span>
+              <span className="ath-podium-names">
+                {finishers.map(score => <span key={score.id}>{athleteName(people.get(score.userId))}</span>)}
+              </span>
+            </li>;
+          }) : <li className="ath-podium-empty">Podium results unavailable</li>}
         </ol>}
         {group === 'registration' ? joined ? <RegisteredEvent competitionId={event.id} name={event.name} />
           : eligible ? <button className="ath-action" type="button" onClick={() => register(event.id, currentUser.id)} disabled={full}

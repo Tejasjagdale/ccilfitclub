@@ -337,3 +337,8 @@
 .ath-event-browser .ath-event-row:hover, .ath-event-browser .ath-event-row:focus-within { box-shadow: inset 0 0 0 1px var(--pace-tone-ink); }
 .ath-event-browser .ath-event-identity h3 { font-size: 1.15rem; }
 .ath-event-browser [role='tabpanel'] > .ath-empty { grid-column: 1 / -1; }
+
+.ath-registration-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ath-registration-controls .ath-unregister { position: relative; z-index: 2; color: var(--ath-ink); background: var(--ath-paper);
+  border: 1px solid var(--ath-muted); border-radius: 20px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.ath-unregister:disabled { opacity: .65; cursor: wait; }

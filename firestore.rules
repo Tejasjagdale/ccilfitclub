@@ -53,9 +53,10 @@ service cloud.firestore {
       return user[2] == 'A' && event.s == 'REGISTRATION_OPEN' &&
         request.time.toMillis() < event.d && request.time.toMillis() >= event.b &&
         changed.hasOnly(['r']) && roster.diff(resource.data.r).affectedKeys().hasOnly([person]) &&
-        !(person in resource.data.r) && person in roster &&
+        ((person in resource.data.r && !(person in roster)) ||
+        (!(person in resource.data.r) && person in roster &&
         roster[person] is string && roster[person].size() <= 30 &&
-        (event.c == 0 || roster.size() <= event.c);
+        (event.c == 0 || roster.size() <= event.c)));
     }
     match /activity/{eventId} {
       allow read: if canRead();

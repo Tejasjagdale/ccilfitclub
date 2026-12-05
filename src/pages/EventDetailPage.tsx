@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
-import CheckRounded from '@mui/icons-material/CheckRounded';
+import RegisteredEvent from '../components/RegisteredEvent';
 import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
 import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import PlaceOutlined from '@mui/icons-material/PlaceOutlined';
@@ -78,7 +78,7 @@ export default function EventDetailPage() {
       </div>}
       {open && <div className="ath-registration-banner">
         <div><strong>Registration is open</strong><span>Closes at the end of {formatEventDate(edition.registrationDeadline)} (IST)</span></div>
-        {joined ? <span className="ath-status ath-status-open" role="status"><CheckRounded />You're registered</span>
+        {joined ? <RegisteredEvent competitionId={edition.id} name={edition.name} />
           : currentUser?.status === 'ACTIVE' && <button className="ath-action" type="button" disabled={full} onClick={() => register(edition.id, currentUser.id)}>{full ? 'Event full' : 'Register for event'}</button>}
       </div>}
     </section>

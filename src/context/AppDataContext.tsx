@@ -76,6 +76,7 @@ interface AppContextValue extends AppData {
   signIn: (employeeId: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   importDemo: () => Promise<boolean>;
+  unregister: (competitionId: string) => Promise<boolean>;
   register: (competitionId: string, userId: string) => Promise<boolean>;
   createCompetition: (sport: CreatableSport, name: string, deadline: string) => Promise<string | null>;
   deleteEdition: (id: string) => Promise<boolean>;
@@ -265,6 +266,14 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         return { ...d, registrations: [...d.registrations, entry] };
       }, { eventId: competitionId });
     },
+    unregister: competitionId => setData(d => {
+      const competition = d.competitions.find(event => event.id === competitionId);
+      const user = d.users.find(person => person.id === d.currentUserId);
+      if (!competition || !registrationOpen(competition, eventDay()) || user?.role !== 'ATHLETE' ||
+        user.status !== 'ACTIVE' || !isEntrant(d, competitionId, user.id)) return d;
+      return { ...d, registrations: d.registrations.filter(row =>
+        !(row.competitionId === competitionId && row.userId === user.id && row.status === 'REGISTERED')) };
+    }, { eventId: competitionId }),
     createCompetition: async (sport, name, deadline) => {
       const today = eventDay();
       const eventName = name.trim();

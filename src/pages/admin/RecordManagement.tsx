@@ -18,10 +18,21 @@ const recordTypes = [
 ] as const;
 
 export default function RecordManagement({ notify }: { notify: (message: string) => void }) {
-  const { categories, competitions, records, users } = useAppData();
+  const { categories, competitions, records, users, deleteAllTimeRecord } = useAppData();
   const [type, setType] = useState<EventRecord['recordType']>('ALL_TIME');
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  async function remove(record: EventRecord, holder: string) {
+    if (!window.confirm(`Delete the all-time record “${record.metric}” held by ${holder} (${record.value})? This also removes its cabinet certificate.`)) return;
+    setDeleting(record.id);
+    try {
+      const removed = await deleteAllTimeRecord(record);
+      notify(removed ? 'All-time record deleted.' : 'Could not delete this record. Review the current entry and try again.');
+    } finally {
+      setDeleting(null);
+    }
+  }
   const categoryNames = new Map(categories.map(category => [category.id, category.name]));
   const editions = new Map(competitions.map(edition => [edition.id, edition]));
   const people = new Map(users.map(user => [user.id, user]));
@@ -61,6 +72,10 @@ export default function RecordManagement({ notify }: { notify: (message: string)
           <tbody role="rowgroup">{rows.map(({ record, holder, employeeId, sport, edition }) => <tr key={record.id} role="row">
             <td role="cell" className="ops-record-identity"><div className="ops-event-link"><SportIcon sport={record.eventId} />
               <div><strong>{record.metric}</strong><small>{sport}</small>
+                {record.recordType === 'ALL_TIME' && <Button size="small" color="error" disabled={deleting !== null}
+                  aria-label={`Delete ${record.metric} held by ${holder}`} onClick={() => remove(record, holder)}>
+                  {deleting === record.id ? 'Deleting…' : 'Delete'}
+                </Button>}
                 {record.note && <details className="ops-record-note"><summary>Verification note</summary><p>{record.note}</p></details>}
               </div></div>
             </td>

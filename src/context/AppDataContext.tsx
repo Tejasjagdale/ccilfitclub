@@ -83,6 +83,7 @@ interface AppContextValue extends AppData {
   setCompetitionStatus: (id: string, status: NextStatus) => Promise<boolean>;
   saveResult: (result: ResultInput) => Promise<boolean>;
   saveMatch: (match: MatchInput) => Promise<boolean>;
+  deleteAllTimeRecord: (record: EventRecord) => Promise<boolean>;
   saveRecord: (record: RecordEntry, replaceId?: string) => Promise<string | undefined>;
   addUser: (user: UserDetails) => Promise<boolean>;
   removeUser: (id: string) => Promise<boolean>;
@@ -365,6 +366,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         };
       }, { eventId: input.competitionId });
     },
+    deleteAllTimeRecord: selected => setData(d => {
+      if (!isAdminSession(d)) return d;
+      const current = d.records.find(record => record.id === selected.id);
+      if (!current || current.recordType !== 'ALL_TIME') return d;
+      // Replacements keep the record ID. Only remove the version the admin confirmed.
+      const fields = Object.keys(current) as (keyof EventRecord)[];
+      if (fields.some(key => current[key] !== selected[key]) || current.competitionId !== selected.competitionId) return d;
+      return { ...d, records: d.records.filter(record => record.id !== current.id) };
+    }),
     saveRecord: async (input, replaceId) => {
       const record = { ...input, metric: cleanMetric(input.metric), value: input.value.trim(), note: input.note.trim() };
       let error: string | undefined;

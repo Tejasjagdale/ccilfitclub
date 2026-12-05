@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, InputAdornment, TextField } from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, InputAdornment, TextField } from '@mui/material';
+import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
 import AddRounded from '@mui/icons-material/AddRounded';
 import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
 import SearchRounded from '@mui/icons-material/SearchRounded';
@@ -23,11 +24,14 @@ export default function RecordManagement({ notify }: { notify: (message: string)
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
-  async function remove(record: EventRecord, holder: string) {
-    if (!window.confirm(`Delete the all-time record “${record.metric}” held by ${holder} (${record.value})? This also removes its cabinet certificate.`)) return;
+  const [selected, setSelected] = useState<{ record: EventRecord; holder: string } | null>(null);
+  async function remove() {
+    if (!selected || deleting) return;
+    const { record } = selected;
     setDeleting(record.id);
     try {
       const removed = await deleteAllTimeRecord(record);
+      if (removed) setSelected(null);
       notify(removed ? 'All-time record deleted.' : 'Could not delete this record. Review the current entry and try again.');
     } finally {
       setDeleting(null);
@@ -67,15 +71,11 @@ export default function RecordManagement({ notify }: { notify: (message: string)
         <table className="ops-table ops-record-table" aria-label="Published records" role="table">
           <thead role="rowgroup"><tr role="row">
             <th scope="col" role="columnheader">Record</th><th scope="col" role="columnheader">Record holder</th><th scope="col" role="columnheader">Performance</th>
-            <th scope="col" role="columnheader">Date achieved</th><th scope="col" role="columnheader">Event edition</th>
+            <th scope="col" role="columnheader">Date achieved</th><th scope="col" role="columnheader">Event edition</th>{type === 'ALL_TIME' && <th scope="col" role="columnheader" className="ops-record-actions">Actions</th>}
           </tr></thead>
           <tbody role="rowgroup">{rows.map(({ record, holder, employeeId, sport, edition }) => <tr key={record.id} role="row">
             <td role="cell" className="ops-record-identity"><div className="ops-event-link"><SportIcon sport={record.eventId} />
               <div><strong>{record.metric}</strong><small>{sport}</small>
-                {record.recordType === 'ALL_TIME' && <Button size="small" color="error" disabled={deleting !== null}
-                  aria-label={`Delete ${record.metric} held by ${holder}`} onClick={() => remove(record, holder)}>
-                  {deleting === record.id ? 'Deleting…' : 'Delete'}
-                </Button>}
                 {record.note && <details className="ops-record-note"><summary>Verification note</summary><p>{record.note}</p></details>}
               </div></div>
             </td>
@@ -86,11 +86,30 @@ export default function RecordManagement({ notify }: { notify: (message: string)
               {edition ? <Link className="ops-record-edition-link" to={`/admin?event=${encodeURIComponent(edition.id)}`}>{edition.name}</Link>
                 : record.competitionId ? 'Edition unavailable' : <span className="ops-badge">Manual entry</span>}
             </td>
+            {type === 'ALL_TIME' && <td role="cell" className="ops-record-actions">
+              <button type="button" className="ops-icon-button ops-remove" title="Delete record"
+                aria-label={`Delete ${record.metric} held by ${holder}`} disabled={deleting !== null}
+                onClick={() => setSelected({ record, holder })}><DeleteOutlineRounded /></button>
+            </td>}
           </tr>)}</tbody>
         </table>
       </div> : <div className="ops-empty"><EmojiEventsOutlined /><strong>{query ? 'No matching records' : 'No records published yet'}</strong>
         <p>{query ? 'Try a different sport, record name, or athlete.' : 'Use Add record to publish the first one.'}</p></div>}
     </section>
+    <Dialog open={selected !== null} onClose={() => { if (!deleting) setSelected(null); }}
+      fullWidth maxWidth="xs" PaperProps={{ className: 'ops-dialog' }} aria-labelledby="ops-delete-record-title">
+      <DialogTitle id="ops-delete-record-title">Delete record?</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Delete <strong>{selected?.record.metric}</strong> held by {selected?.holder} ({selected?.record.value})?
+          Its certificate will also disappear from the athlete’s cabinet.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button className="ops-secondary" disabled={!!deleting} onClick={() => setSelected(null)}>Cancel</Button>
+        <Button className="ops-danger" disabled={!!deleting} onClick={remove}>{deleting ? 'Deleting…' : 'Delete record'}</Button>
+      </DialogActions>
+    </Dialog>
     {editing && <RecordDialog initialType={type} onClose={() => setEditing(false)} onSaved={(nextType, replaced) => {
       setType(nextType); setSearch(''); setEditing(false); notify(replaced ? 'Record replaced.' : 'Record published.');
     }} />}

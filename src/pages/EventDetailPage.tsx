@@ -25,7 +25,6 @@ export default function EventDetailPage() {
   const editions = competitions.filter(item => item.eventId === eventId && item.status !== 'DRAFT')
     .sort((a, b) => editionDate(b).localeCompare(editionDate(a)));
   const edition = editions.find(item => item.id === params.get('competition')) ?? editions[0];
-  const quarters = [...new Set(editions.map(item => `${item.quarter} ${item.year}`))];
   const people = new Map(users.map(user => [user.id, user]));
   const personName = (id: string) => athleteName(people.get(id));
 
@@ -91,10 +90,8 @@ export default function EventDetailPage() {
           {edition && editions.length > 1 && <label className="ath-edition-select">
             <span>Event edition</span>
             <select value={edition.id} onChange={e => setParams({ competition: e.target.value }, { preventScrollReset: true, state })}>
-              {quarters.map(quarter => <optgroup label={quarter} key={quarter}>
-                {editions.filter(item => `${item.quarter} ${item.year}` === quarter).map(item =>
-                  <option key={item.id} value={item.id}>{item.name} · {formatEventDate(editionDate(item), { day: 'numeric', month: 'short' })}</option>)}
-              </optgroup>)}
+              {editions.map(item =>
+                <option key={item.id} value={item.id}>{item.name} · {formatEventDate(editionDate(item))}</option>)}
             </select>
           </label>}
         </div>

@@ -13,7 +13,7 @@ export interface EventCategory {
   description: string; icon: string;
 }
 export interface Competition {
-  id: string; eventId: string; name: string; quarter: string; year: number; venue: string;
+  id: string; eventId: string; name: string; venue: string;
   description: string; registrationStart: string; registrationDeadline: string; startAt: string;
   endAt: string; status: CompetitionStatus; capacity: number; createdBy: string;
 }

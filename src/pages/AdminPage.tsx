@@ -19,7 +19,7 @@ import RecordManagement from './admin/RecordManagement';
 import { SportIcon, sportStyle } from '../components/SportIcon';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAppData } from '../context/AppDataContext';
-import { creatableSports, eventStatus, formatEventDate, statusLabel, type CreatableSport } from '../data/competitionLifecycle';
+import { eventStatus, formatEventDate, statusLabel, type CreatableSport } from '../data/competitionLifecycle';
 import type { Competition } from '../types/domain';
 import './admin/admin.css';
 
@@ -41,7 +41,7 @@ function EventStatus({ event, today }: { event: Competition; today: string }) {
 }
 
 export default function AdminPage() {
-  const { currentUser, signOut, users, categories, competitions, registrations, records, today, firebaseEnabled, importDemo } = useAppData();
+  const { currentUser, signOut, users, competitions, registrations, records, today, firebaseEnabled, importDemo } = useAppData();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<EventFilter>('ALL');
@@ -125,7 +125,7 @@ export default function AdminPage() {
               <span className={`pace-sport-icon pace-tone-${color}`}><Icon fontSize="inherit" /></span>
             </div>)}
           </section>
-          <div className="ops-dashboard-grid">
+          <div className="ops-dashboard-grid ops-dashboard-grid--full">
             <section className="ops-panel" aria-labelledby="ops-events-title">
               <div className="ops-panel-heading ops-events-heading">
                 <div><h2 id="ops-events-title">Events</h2><p>{ready ? `${ready} ${ready === 1 ? 'event ready' : 'events ready'} to start` : 'Manage your competitions'}</p></div>
@@ -139,7 +139,7 @@ export default function AdminPage() {
                 <thead><tr><th scope="col">Event</th><th scope="col">Status</th><th scope="col">Deadline</th><th scope="col" className="ops-table-registrations">Registered</th><th scope="col"><span className="ops-sr-only">Actions</span></th></tr></thead>
                 <tbody>{visible.map(event => <tr key={event.id}>
                   <td><Link className="ops-event-link" to={`/admin?event=${encodeURIComponent(event.id)}`}><SportIcon sport={event.eventId} />
-                    <span><strong>{event.name}</strong><small>{sportStyle(event.eventId).format} · {event.quarter} {event.year}</small></span></Link></td>
+                    <span><strong>{event.name}</strong><small>{sportStyle(event.eventId).format}</small></span></Link></td>
                   <td><EventStatus event={event} today={today} /></td>
                   <td className="ops-table-date">{formatEventDate(event.registrationDeadline, { day: 'numeric', month: 'short' })}</td>
                   <td className="ops-table-registrations">{counts.get(event.id) ?? 0}</td>
@@ -147,17 +147,7 @@ export default function AdminPage() {
                 </tr>)}</tbody>
               </table></div> : <div className="ops-empty"><CalendarMonthOutlined /><strong>No events found</strong><p>{search || filter !== 'ALL' ? 'Try a different search or filter.' : 'Create an event to open registration.'}</p></div>}
             </section>
-            <aside className="ops-dashboard-side">
-              <section className="ops-panel ops-catalog" aria-labelledby="ops-sports-title">
-                <div className="ops-panel-heading"><div><h2 id="ops-sports-title">Event types</h2><p>Select a sport to create an event.</p></div></div>
-                {creatableSports.map(id => <button className="ops-catalog-row" key={id} type="button" onClick={() => setCreate({ sport: id })}>
-                  <SportIcon sport={id} /><span><strong>{categories.find(c => c.id === id)?.name}</strong><small>{sportStyle(id).format}</small></span><ChevronRightRounded />
-                </button>)}
-              </section>
-              {ready > 0 && <button className="ops-ready-callout" type="button" onClick={() => { setSearch(''); setFilter('READY'); }}>
-                <span className="ops-ready-mark"><BoltRounded /></span><span><strong>Ready to go live</strong><small>{ready} {ready === 1 ? 'event has' : 'events have'} closed registration.</small></span><ArrowForwardRounded />
-              </button>}
-            </aside>
+
           </div>
         </>}
         {selected && <EventControl key={selected.id} event={selected} onBack={showEvents} notify={setNotice} />}

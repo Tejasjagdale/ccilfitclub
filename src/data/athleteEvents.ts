@@ -5,6 +5,11 @@ export function eventLink(event: Pick<Competition, 'eventId'> & { id?: string })
   return event.id ? `${path}?competition=${encodeURIComponent(event.id)}` : path;
 }
 
+// Older event names sometimes included an automatically generated calendar quarter.
+export function editionName(name: string) {
+  return name.replace(/\bQ[1-4]\s+(?=\d{4}\b)/gi, '');
+}
+
 export function editionDate(event: Competition) {
   return event.endAt || event.startAt || event.registrationDeadline;
 }

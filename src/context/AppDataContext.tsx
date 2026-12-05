@@ -1,3 +1,4 @@
+import { editionName } from '../data/athleteEvents';
 import { dateAfter } from '../data/dateAfter';
 import { Snackbar } from '@mui/material';
 import { ADMIN_EMPLOYEE_ID, emptyAppData, type AppData } from '../data/appData';
@@ -30,13 +31,13 @@ const users: AppUser[] = [
 ];
 const demoDate = dateAfter(8);
 const competitions: Competition[] = [
-  { id: 'c-club-run', eventId: 'MARATHON', name: 'Club Run · Riverside 5K', quarter: 'Q' + Math.ceil(Number(demoDate.slice(5,7))/3), year: Number(demoDate.slice(0,4)), venue: 'Riverside track', description: 'Individual 5K time trial.', registrationStart: dateAfter(0), registrationDeadline: dateAfter(7), startAt: demoDate+'T08:00', endAt: demoDate+'T10:00', status: 'REGISTRATION_OPEN', capacity: 24, createdBy: 'u-admin' },
-  { id: 'c-chess-q1', eventId: 'CHESS', name: 'Chess Championship · Q1 2026', quarter: 'Q1', year: 2026, venue: 'Conference Room 2', description: 'Quarterly knockout chess championship.', registrationStart: '2026-01-05', registrationDeadline: '2026-01-16', startAt: '2026-01-20T10:00', endAt: '2026-01-20T17:00', status: 'COMPLETED', capacity: 32, createdBy: 'u-admin' },
-  { id: 'c-hyrox-q1', eventId: 'HYROX', name: 'HYROX · Q1 2026', quarter: 'Q1', year: 2026, venue: 'Main Sports Arena', description: 'Eight workout stations with running intervals.', registrationStart: '2026-02-01', registrationDeadline: '2026-02-14', startAt: '2026-02-21T08:00', endAt: '2026-02-21T15:00', status: 'COMPLETED', capacity: 40, createdBy: 'u-admin' },
-  { id: 'c-tt-q3', eventId: 'TABLE_TENNIS', name: 'Table Tennis Open · Q3 2026', quarter: 'Q3', year: 2026, venue: 'Recreation Hall', description: 'Singles knockout tournament.', registrationStart: '2026-07-01', registrationDeadline: '2026-07-12', startAt: '2026-07-18T10:00', endAt: '2026-07-18T16:00', status: 'COMPLETED', capacity: 24, createdBy: 'u-admin' },
-  { id: 'c-hyrox-q4', eventId: 'HYROX', name: 'HYROX · The Gauntlet', quarter: 'Q' + Math.ceil(Number(demoDate.slice(5, 7)) / 3), year: Number(demoDate.slice(0, 4)), venue: 'Main Sports Arena', description: 'Eight workout stations with running intervals.', registrationStart: dateAfter(-8), registrationDeadline: dateAfter(-1), startAt: '', endAt: '', status: 'REGISTRATION_OPEN', capacity: 40, createdBy: 'u-admin' },
-  { id: 'c-carrom-live', eventId: 'CARROM', name: 'Carrom Open', quarter: 'Q' + Math.ceil(Number(demoDate.slice(5, 7)) / 3), year: Number(demoDate.slice(0, 4)), venue: 'Recreation Hall', description: 'Singles knockout tournament.', registrationStart: dateAfter(-8), registrationDeadline: dateAfter(-1), startAt: dateAfter(0) + 'T09:00', endAt: '', status: 'LIVE', capacity: 16, createdBy: 'u-admin' },
-  { id: 'c-marathon-q4', eventId: 'MARATHON', name: 'Office 5K · Q4 2026', quarter: 'Q4', year: 2026, venue: 'Bandra Promenade', description: 'A timed 5 kilometre team run.', registrationStart: '2026-11-10', registrationDeadline: '2026-11-28', startAt: '2026-12-06T06:30', endAt: '2026-12-06T09:00', status: 'UPCOMING', capacity: 100, createdBy: 'u-admin' },
+  { id: 'c-club-run', eventId: 'MARATHON', name: 'Club Run · Riverside 5K', venue: 'Riverside track', description: 'Individual 5K time trial.', registrationStart: dateAfter(0), registrationDeadline: dateAfter(7), startAt: demoDate+'T08:00', endAt: demoDate+'T10:00', status: 'REGISTRATION_OPEN', capacity: 24, createdBy: 'u-admin' },
+  { id: 'c-chess-q1', eventId: 'CHESS', name: 'Chess Championship · 2026', venue: 'Conference Room 2', description: 'Knockout chess championship.', registrationStart: '2026-01-05', registrationDeadline: '2026-01-16', startAt: '2026-01-20T10:00', endAt: '2026-01-20T17:00', status: 'COMPLETED', capacity: 32, createdBy: 'u-admin' },
+  { id: 'c-hyrox-q1', eventId: 'HYROX', name: 'HYROX · 2026', venue: 'Main Sports Arena', description: 'Eight workout stations with running intervals.', registrationStart: '2026-02-01', registrationDeadline: '2026-02-14', startAt: '2026-02-21T08:00', endAt: '2026-02-21T15:00', status: 'COMPLETED', capacity: 40, createdBy: 'u-admin' },
+  { id: 'c-tt-q3', eventId: 'TABLE_TENNIS', name: 'Table Tennis Open · 2026', venue: 'Recreation Hall', description: 'Singles knockout tournament.', registrationStart: '2026-07-01', registrationDeadline: '2026-07-12', startAt: '2026-07-18T10:00', endAt: '2026-07-18T16:00', status: 'COMPLETED', capacity: 24, createdBy: 'u-admin' },
+  { id: 'c-hyrox-q4', eventId: 'HYROX', name: 'HYROX · The Gauntlet', venue: 'Main Sports Arena', description: 'Eight workout stations with running intervals.', registrationStart: dateAfter(-8), registrationDeadline: dateAfter(-1), startAt: '', endAt: '', status: 'REGISTRATION_OPEN', capacity: 40, createdBy: 'u-admin' },
+  { id: 'c-carrom-live', eventId: 'CARROM', name: 'Carrom Open', venue: 'Recreation Hall', description: 'Singles knockout tournament.', registrationStart: dateAfter(-8), registrationDeadline: dateAfter(-1), startAt: dateAfter(0) + 'T09:00', endAt: '', status: 'LIVE', capacity: 16, createdBy: 'u-admin' },
+  { id: 'c-marathon-q4', eventId: 'MARATHON', name: 'Office 5K · 2026', venue: 'Bandra Promenade', description: 'A timed 5 kilometre team run.', registrationStart: '2026-11-10', registrationDeadline: '2026-11-28', startAt: '2026-12-06T06:30', endAt: '2026-12-06T09:00', status: 'UPCOMING', capacity: 100, createdBy: 'u-admin' },
 ];
 const registrations: Registration[] = [
   { id: 'r-club-run', competitionId: 'c-club-run', userId: 'u-2', status: 'REGISTERED', registeredAt: dateAfter(0) },
@@ -87,7 +88,7 @@ interface AppContextValue extends AppData {
   saveRecord: (record: RecordEntry, replaceId?: string) => Promise<string | undefined>;
   addUser: (user: UserDetails) => Promise<boolean>;
   removeUser: (id: string) => Promise<boolean>;
-  updateDeadline: (id: string, deadline: string) => Promise<boolean>;
+  updateEvent: (id: string, name: string, deadline?: string) => Promise<boolean>;
 }
 
 const AppDataContext = createContext<AppContextValue | null>(null);
@@ -110,7 +111,10 @@ function readInitial(): AppData {
         ? { ...user, employeeId: admin.employeeId, role: admin.role, status: admin.status }
         : user.role === 'ADMIN' ? { ...user, role: 'ATHLETE' as const } : user);
       if (!roster.some(user => user.id === admin.id)) roster.unshift(admin);
-      persisted = { ...parsed, users: roster, matches: parsed.matches ?? [], awards: parsed.awards ?? awardsByAthlete };
+      persisted = { ...parsed, competitions: parsed.competitions.map(event => {
+        const { quarter, year, ...edition } = event as Competition & { quarter?: string; year?: number };
+        return { ...edition, name: editionName(edition.name) };
+      }), users: roster, matches: parsed.matches ?? [], awards: parsed.awards ?? awardsByAthlete };
     }
   } catch {
     // Fall back to the starter data if an older store cannot be read.
@@ -281,10 +285,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       const category = creatableSports.includes(sport) && categories.find(c => c.id === sport);
       if (!isAdminSession(data) || !category || !eventName || !validDay(deadline)) return null;
       const id = crypto.randomUUID();
-      const year = Number(deadline.slice(0, 4));
-      const quarter = 'Q' + Math.ceil(Number(deadline.slice(5, 7)) / 3);
       const competition: Competition = {
-        id, eventId: sport, name: eventName, quarter, year, venue: '',
+        id, eventId: sport, name: eventName, venue: '',
         description: category.description, registrationStart: deadline < today ? deadline : today, registrationDeadline: deadline,
         startAt: '', endAt: '', status: 'REGISTRATION_OPEN', capacity: 0, createdBy: admin.id,
       };
@@ -413,12 +415,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           ? { ...r, status: 'WITHDRAWN' } : r),
       };
     }, { employeeRemoval: true }),
-    updateDeadline: (id, deadline) => setData(d => {
+    updateEvent: (id, name, deadline) => setData(d => {
       const competition = d.competitions.find(c => c.id === id);
-      if (!isAdminSession(d) || !competition || !['DRAFT', 'REGISTRATION_OPEN', 'UPCOMING'].includes(competition.status) ||
-        !validDay(deadline)) return d;
-      const registrationStart = deadline < competition.registrationStart ? deadline : competition.registrationStart;
-      return { ...d, competitions: d.competitions.map(c => c.id === id ? { ...c, registrationStart, registrationDeadline: deadline } : c) };
+      const eventName = name.trim();
+      if (!isAdminSession(d) || !competition || !eventName) return d;
+      if (deadline !== undefined && (!['DRAFT', 'REGISTRATION_OPEN', 'UPCOMING'].includes(competition.status) ||
+        !validDay(deadline))) return d;
+      const registrationDeadline = deadline ?? competition.registrationDeadline;
+      const registrationStart = deadline !== undefined && deadline < competition.registrationStart ? deadline : competition.registrationStart;
+      return { ...d, competitions: d.competitions.map(c => c.id === id ?
+        { ...c, name: eventName, registrationStart, registrationDeadline } : c) };
     }),
   }), [data, currentUser, setData, today, session, loading, connectionError]);
 

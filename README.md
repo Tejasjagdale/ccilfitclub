@@ -72,7 +72,7 @@ Removed employees lose sign-in access. The portal uses a single Employee ID fiel
 
 1. Enter your Employee ID on the sign-in screen. The dashboard starts on **Open for registration**. Switch to **Live now** or **Previous events** in the same event list. Each tab shows its event count.
 2. Select any part of an event row, including its icon, deadline, registration badge, or empty space, to open that edition’s description and details. The row link also works from the keyboard. **Register** saves an entry directly from the dashboard or from the edition page. The action is available to active athletes while registration is open and space remains.
-3. Follow an edition’s live standings or revisit completed results. Event details show the sport, description, status, venue or start time when available, registered count, participants, standings, and matches. If the sport has several editions, switch between them in the quarter-grouped picker.
+3. Follow an edition’s live standings or revisit completed results. Event details show the sport, description, status, venue or start time when available, registered count, participants, standings, and matches. If the sport has several editions, switch between them in the date-ordered picker.
 4. Find all-time records and unique achievements on the sport’s event page. **All events** takes you back to the dashboard tab you opened the edition from.
 5. Open the header account menu to view your name and employee ID, open **Trophy cabinet**, or sign out. The cabinet shows earned awards and records, links to participated editions, and offers a **Preview designs** gallery. The theme control switches between light and dark modes.
 
@@ -107,7 +107,7 @@ flowchart TD
 ### Events and the control room
 
 - **Dashboard.** See total events, live events, total active registrations, and active athletes. Search by edition name and filter by all events, live, ready to start, registration open, or completed. The ready callout opens the ready filter.
-- **Create event.** Use the main button or choose a sport from **Event types**. The main button preselects HYROX and fills **Event name** with `HYROX`. A sport shortcut fills the corresponding sport name. The suggestion follows the sport selection until you edit the name. Enter a registration deadline and save to open the new edition’s operations page.
+- **Create event.** Use the main button and select a sport. The main button preselects HYROX and fills **Event name** with `HYROX`. The suggestion follows the sport selection until you edit the name. Enter a registration deadline and save to open the new edition’s operations page.
 - **Manage an edition.** Open the event from the table to see its status, registration deadline, participant roster, progress, and scoring area. Available actions depend on the state.
 - **Registration and event actions.** Open an eligible draft, edit a deadline before an event goes live, start an edition after its deadline, score the live event, or end it to finalize results. The actions menu also provides cancellation for unfinished editions and permanent deletion. Deletion removes the edition, its registrations, results, matches, and linked records in the same app operation.
 - **Load sample data.** An empty Firebase workspace shows **Import sample data**. It seeds the starter roster, events, registrations, scores, records, and trophy awards.
@@ -149,7 +149,7 @@ flowchart TD
 | Today in IST | Today | Registration is open until midnight at the start of the next IST day. |
 | After today in IST | Today | Registration opens immediately and stays available through the deadline date. |
 
-- The form accepts past, present, and future calendar dates and requires a non-blank name. The display name is trimmed on save. New editions derive their quarter and year from the deadline. They use the selected sport’s description, have no capacity limit, and get start and end timestamps when the admin starts and ends them.
+- The form accepts past, present, and future calendar dates and requires a non-blank name. The display name is trimmed on save. They use the selected sport’s description, have no capacity limit, and get start and end timestamps when the admin starts and ends them.
 - A deadline edit can also use a past date. If the new deadline predates the stored opening date, the opening date moves back to that deadline so the stored window stays ordered. Existing registration timestamps keep their original values.
 - Registration checks the exact edition, the signed-in active athlete, the IST window, available capacity, and whether the athlete is already registered. A capacity of `0` means unlimited. While registration is open, a registered athlete can select **Unregister** on the event card or detail page. This removes their active roster entry, frees their spot, and lets them register again if space is available.
 - Firestore stores the opening as inclusive midnight IST and the deadline as exclusive midnight IST of the following day. It checks the server request time against those bounds. The client uses the corresponding `YYYY-MM-DD` keys for display and lifecycle decisions.
@@ -267,7 +267,7 @@ erDiagram
 | `access/{uid}` | Person ID and employee lookup key linked to the anonymous Firebase UID. |
 | `core/directory` | Compact employee names and statuses plus trophy awards. |
 | `core/employeeIds` | Admin-only map from internal person IDs to employee IDs. |
-| `core/events` | Editions keyed by edition ID, with sport, display name, quarter, opening and deadline epochs, lifecycle status, capacity, and optional metadata. |
+| `core/events` | Editions keyed by edition ID, with sport, display name, opening and deadline epochs, lifecycle status, capacity, and optional metadata. |
 | `core/records` | Published records and unique achievements keyed by record ID. |
 | `activity/{editionId}` | Registered athlete IDs, withdrawn or disqualified entries, result rows, and match rows for one edition. |
 

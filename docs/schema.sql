@@ -46,8 +46,6 @@ CREATE TABLE competitions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   event_id varchar(32) NOT NULL REFERENCES event_categories(id),
   name varchar(180) NOT NULL,
-  quarter char(2) NOT NULL CHECK (quarter IN ('Q1','Q2','Q3','Q4')),
-  year smallint NOT NULL CHECK (year BETWEEN 2000 AND 2200),
   venue varchar(180),
   description text,
   registration_start timestamptz,
@@ -62,7 +60,7 @@ CREATE TABLE competitions (
   CHECK (end_at IS NULL OR end_at >= start_at),
   CHECK (registration_deadline IS NULL OR registration_start IS NULL OR registration_deadline >= registration_start)
 );
-CREATE INDEX idx_competitions_event_quarter ON competitions(event_id, year DESC, quarter DESC);
+CREATE INDEX idx_competitions_event_date ON competitions(event_id, start_at DESC);
 CREATE INDEX idx_competitions_status_start ON competitions(status, start_at);
 
 CREATE TABLE registrations (

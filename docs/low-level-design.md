@@ -8,7 +8,7 @@ The product has three core domains:
 2. **Competition operations** — fixed sport categories, scheduled competition instances, registration and lifecycle.
 3. **Performance history** — stage/match results, final standings and verified records.
 
-A fixed event category (e.g. HYROX) is not itself an event instance. An admin creates one or more dated competitions under the category (e.g. HYROX Q1 2026). Quarter views query competition instances by `event_category + year + quarter`.
+A fixed event category (e.g. HYROX) is not itself an event instance. An admin creates one or more dated competitions under the category (e.g. HYROX February 2026). Edition views query competitions by event category and date.
 
 ## 2. Entities and relationships
 
@@ -38,7 +38,7 @@ Seed and maintain the six categories: `HYROX`, `CHESS`, `CARROM`, `MARATHON`, `T
 
 ### Competitions
 
-A competition belongs to exactly one event category and one quarter/year. It stores the registration window, event schedule, venue, capacity and lifecycle status. Suggested lifecycle:
+A competition belongs to exactly one event category. It stores the registration window, event schedule, venue, capacity and lifecycle status. Suggested lifecycle:
 
 `DRAFT → REGISTRATION_OPEN → UPCOMING → LIVE → COMPLETED`
 
@@ -69,7 +69,7 @@ A record is a separately verified achievement. It references the category, athle
 
 - **Home**: live and upcoming competitions, active athlete count, registrations and result activity.
 - **Events**: six fixed categories with live/competition counts.
-- **Event detail**: quarter/year archive, each competition, registration status, current/final standings and category-wide records.
+- **Event detail**: date-ordered archive, each competition, registration status, current/final standings and category-wide records.
 - **Athlete profile**: profile header, event participation and existing trophy cabinet.
 - **Sign in/register**: employee identity entry; role is assigned/changed by an administrator, not by the athlete form.
 - **Admin control room**: create competitions, set registration deadline/capacity, open/close registration, start/end event, enter round or timed results, verify records, create users and change role/status.

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { eventLink } from '../data/athleteEvents';
+import { editionDate, eventLink } from '../data/athleteEvents';
+import { formatEventDate } from '../data/competitionLifecycle';
 import type { Competition } from '../types/domain';
 import { useEffect, useState } from 'react';
 import { useMediaQuery } from '@mui/material';
@@ -86,7 +87,7 @@ export default function EventHero({ feature, caption, tab }: { feature?: Competi
     <div>
       <span className="ath-hero__caption">{caption}</span>
       <h1 id="ath-title">{feature?.name ?? 'Club events'}</h1>
-      <p>{feature ? [feature.venue, feature.quarter, feature.year].filter(Boolean).join(' · ') : 'Browse competitions and revisit club results.'}</p>
+      <p>{feature ? [feature.venue, formatEventDate(editionDate(feature))].filter(Boolean).join(' · ') : 'Browse competitions and revisit club results.'}</p>
       {feature && <Link className="ath-hero__link" to={eventLink(feature)} state={{ eventTab: tab }}>
         {tab === 'live' ? 'Follow live standings' : tab === 'previous' ? 'View results' : 'Explore event'} <span aria-hidden="true">↗</span>
       </Link>}

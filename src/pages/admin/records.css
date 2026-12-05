@@ -33,3 +33,9 @@
   .ops-record-search { width: 100%; }
   .ops-record-form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
+
+.ops-record-table .ops-record-actions { width: 76px; text-align: right; vertical-align: middle; white-space: nowrap; }
+.ops-record-actions .ops-icon-button { margin-left: auto; }
+@media (max-width: 685px) {
+  .ops-record-table td.ops-record-actions { grid-column: 1 / -1; justify-self: end; width: auto; }
+}

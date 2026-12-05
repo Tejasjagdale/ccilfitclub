@@ -76,7 +76,7 @@ export default function EventDetailPage() {
         {edition.venue && <span><PlaceOutlined />{edition.venue}</span>}
         <span><GroupsOutlined />{entrants.length}{edition.capacity > 0 ? ` / ${edition.capacity}` : ''} registered</span>
       </div>}
-      {open && <div className="ath-registration-banner">
+      {open && <div className={`ath-registration-banner pace-tone-${sportStyle(eventId).color}`}>
         <div><strong>Registration is open</strong><span>Closes at the end of {formatEventDate(edition.registrationDeadline)} (IST)</span></div>
         {joined ? <RegisteredEvent competitionId={edition.id} name={edition.name} />
           : currentUser?.status === 'ACTIVE' && <button className="ath-action" type="button" disabled={full} onClick={() => register(edition.id, currentUser.id)}>{full ? 'Event full' : 'Register for event'}</button>}

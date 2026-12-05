@@ -18,9 +18,8 @@ export default function RegisteredEvent({ competitionId, name }: { competitionId
   }
 
   return <div className="ath-registration-controls">
-    <span className="ath-status ath-status-open" role="status"><CheckRounded />Registered</span>
-    {currentUser?.status === 'ACTIVE' && <button type="button" className="ath-unregister" disabled={busy}
-      aria-label={'Unregister from ' + name} onClick={leave}>{busy ? 'Unregistering…' : 'Unregister'}</button>}
+    {currentUser?.status === 'ACTIVE' ? <button type="button" className="ath-unregister" disabled={busy}
+      aria-label={'Unregister from ' + name} onClick={leave}>{busy ? 'Unregistering…' : 'Unregister'}</button> : <span className="ath-status ath-status-open" role="status"><CheckRounded />Registered</span>}
     {failed && <span role="alert">Couldn’t unregister. Check the event status and try again.</span>}
   </div>;
 }

@@ -315,8 +315,8 @@
   .ath-standings-table td:last-child, .ath-standings-table th:last-child { padding-right: 12px; }
 }
 
-.ath-hero { min-height: clamp(280px, 31vw, 390px); align-items: flex-end; }
-.ath-hero h1 { max-width: 16ch; overflow-wrap: anywhere; font-family: Georgia, serif; font-weight: 500; letter-spacing: -.05em; }
+.ath-hero { min-height: clamp(235px, 25vw, 310px); align-items: center; }
+.ath-hero h1 { font-size: clamp(34px, 4.8vw, 60px); max-width: 16ch; overflow-wrap: anywhere; font-family: Georgia, serif; font-weight: 500; letter-spacing: -.05em; }
 .ath-hero__caption { display: block; color: #d7f47a; font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
 .ath-hero__link { display: inline-flex; align-items: center; gap: 20px; margin-top: 18px; padding: 10px 16px; border-radius: 24px; background: #d7f47a; color: #193322; font-weight: 750; text-decoration: none; }
 .ath-event-browser [role='tabpanel']:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; padding: 16px; background: var(--ath-bg); }
@@ -342,3 +342,25 @@
 .ath-registration-controls .ath-unregister { position: relative; z-index: 2; color: var(--ath-ink); background: var(--ath-paper);
   border: 1px solid var(--ath-muted); border-radius: 20px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .ath-unregister:disabled { opacity: .65; cursor: wait; }
+
+.ath-event-row-top { align-items: flex-start; }
+.ath-event-identity { flex: 1; }
+.ath-event-deadline { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--ath-muted); font-size: 11px; font-weight: 650; white-space: nowrap; padding-top: 2px; }
+.ath-event-deadline svg { font-size: 14px; }
+.ath-event-browser .ath-event-row-bottom--registration { justify-content: flex-end; }
+:is(.ath-sport-card, .ath-registration-banner) .ath-action:not(:disabled) { color: #fff; background: var(--pace-tone-ink); }
+:is(.ath-sport-card, .ath-registration-banner) .ath-action:not(:disabled):hover { background: color-mix(in srgb, var(--pace-tone-ink) 85%, black); }
+:is(.ath-sport-card, .ath-registration-banner) .ath-registration-controls .ath-unregister {
+  min-height: 33px; border-color: var(--pace-tone-ink); border-radius: 8px;
+  background: var(--pace-tone-bg); color: var(--pace-tone-ink); font-size: 12px; font-weight: 800;
+}
+:is(.ath-sport-card, .ath-registration-banner) .ath-unregister:not(:disabled):hover { background: color-mix(in srgb, var(--pace-tone-bg) 85%, var(--pace-tone-ink)); }
+:root[data-theme="dark"] :is(.ath-sport-card, .ath-registration-banner) .ath-action:not(:disabled) { color: #fff; }
+
+.ath-podium { list-style: none; display: grid; gap: 6px; padding: 0; margin: 0; min-width: 0; }
+.ath-podium li { display: flex; align-items: center; gap: 8px; color: var(--ath-ink); font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+.ath-podium .ath-podium-empty { color: var(--ath-muted); font-weight: 400; }
+.ath-podium-rank { display: inline-grid; place-items: center; flex: 0 0 23px; height: 23px; border-radius: 50%; font-weight: 850; font-size: 11px; border: 1px solid #ffffff66; }
+.ath-podium-rank--1 { background: #ebce80; color: #61440e; }
+.ath-podium-rank--2 { background: #dce2e8; color: #424f60; }
+.ath-podium-rank--3 { background: #d8a077; color: #5a2b13; }

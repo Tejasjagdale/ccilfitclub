@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import RegisteredEvent from '../components/RegisteredEvent';
-import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
+
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
 import HistoryRounded from '@mui/icons-material/HistoryRounded';
 import SensorsRounded from '@mui/icons-material/SensorsRounded';
@@ -55,9 +55,13 @@ export default function HomePage() {
     const category = categories.find(item => item.id === event.eventId);
     const scores = resultsByEvent.get(event.id) ?? [];
     const finalStage = standingsStage(scores, category?.format === 'KNOCKOUT');
-    const winners = group === 'previous' && finalStage
-      ? scores.filter(score => score.stage === finalStage && score.rank === 1).map(score => athleteName(people.get(score.userId)))
-      : [];
+    const podium = group === 'previous' ? scores.filter(score => {
+      const stage = score.stage.trim().toUpperCase();
+      return Number.isInteger(score.rank) && score.rank >= 1 && score.rank <= 3 &&
+        (score.stage === finalStage || (category?.format === 'KNOCKOUT' && score.rank === 3 &&
+          ['THIRD PLACE', 'SEMI FINAL'].includes(stage)));
+    }).sort((a, b) => a.rank - b.rank).filter((score, index, all) =>
+      all.findIndex(entry => entry.userId === score.userId) === index) : [];
     const date = group === 'registration' ? `Closes ${formatEventDate(event.registrationDeadline, shortDate)}`
       : group === 'live' ? `${roster.length} registered` : formatEventDate(editionDate(event));
     const href = eventLink(event);
@@ -69,12 +73,16 @@ export default function HomePage() {
           <h3><Link to={href} state={{ eventTab: group }}>{event.name}</Link></h3>
           <span>{category?.name ?? event.eventId}{event.venue && group !== 'previous' ? ` · ${event.venue}` : ''}</span>
         </div>
+        {group !== 'live' && <span className="ath-event-deadline"><CalendarMonthOutlined />{date}</span>}
       </div>
-      <div className="ath-event-row-bottom">
-        <div className="ath-event-meta">
-          <span><CalendarMonthOutlined />{date}</span>
-          {winners.length > 0 && <span><EmojiEventsOutlined />{winners.length === 1 ? 'Winner' : 'Winners'} · {winners.join(', ')}</span>}
-        </div>
+      <div className={`ath-event-row-bottom${group === 'registration' ? ' ath-event-row-bottom--registration' : ''}`}>
+        {group === 'live' && <div className="ath-event-meta"><span>{date}</span></div>}
+        {group === 'previous' && <ol className="ath-podium" aria-label="Top three finishers">
+          {podium.length ? podium.map(score => <li key={score.id}>
+            <span className={`ath-podium-rank ath-podium-rank--${score.rank}`} aria-label={`Place ${score.rank}`}>{score.rank}</span>
+            <span>{athleteName(people.get(score.userId))}</span>
+          </li>) : <li className="ath-podium-empty">Podium results unavailable</li>}
+        </ol>}
         {group === 'registration' ? joined ? <RegisteredEvent competitionId={event.id} name={event.name} />
           : eligible ? <button className="ath-action" type="button" onClick={() => register(event.id, currentUser.id)} disabled={full}
             aria-label={full ? `${event.name} is full` : `Register for ${event.name}`}>{full ? 'Event full' : 'Register'}{!full && <ArrowForwardRounded />}</button>

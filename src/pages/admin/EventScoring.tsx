@@ -106,9 +106,9 @@ export default function EventScoring({ event, category, entrants, notify }: Prop
           setAthlete(e.target.value); setPerformance(existing?.score ?? ''); setNotes(existing?.detail ?? '');
           setRank(String(existing?.rank ?? 1));
         }} required>{entrants.map(u => <MenuItem value={u.id} key={u.id}>{fullName(u)}</MenuItem>)}</TextField>
-        <TextField label={category.scoreLabel} type={timed ? 'text' : 'number'} value={performance} onChange={e => setPerformance(e.target.value)}
-          placeholder={timed ? '01:24:30' : '0'} helperText={timed ? 'HH:MM:SS' : undefined}
-          inputProps={timed ? undefined : { min: 0, step: 'any' }} required />
+        <TextField label={category.scoreLabel} type={timed ? 'time' : 'number'} value={performance} onChange={e => setPerformance(e.target.value)}
+          helperText={timed ? 'Hours, minutes and seconds' : undefined}
+          inputProps={timed ? { step: 1 } : { min: 0, step: 'any' }} required />
         {!timed && <TextField label="Position" type="number" value={rank} onChange={e => setRank(e.target.value)} required inputProps={{ min: 1 }} />}
         <TextField className="ops-span-two" label="Result notes (optional)" value={notes} onChange={e => setNotes(e.target.value)} />
       </>}

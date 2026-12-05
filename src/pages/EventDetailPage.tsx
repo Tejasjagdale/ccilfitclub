@@ -1,3 +1,4 @@
+import StationBoard from '../components/StationBoard';
 import { MenuItem, Select } from '@mui/material';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
@@ -116,6 +117,7 @@ export default function EventDetailPage() {
             </Select>
           </label>}
         </div>
+        {edition?.stations?.length && <StationBoard key={edition.id} event={edition} />}
         {showStandings && standings.length > 0 && <table className="ath-standings-table">
           <thead><tr><th scope="col">Rank</th><th scope="col">Athlete</th><th scope="col">{currentScoreLabel}</th></tr></thead>
           <tbody>{standings.map(result => <tr key={result.id} className={result.userId === currentUser?.id ? 'ath-own-result' : ''}>

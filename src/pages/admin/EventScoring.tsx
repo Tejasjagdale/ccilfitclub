@@ -38,6 +38,14 @@ export default function EventScoring({ event, category, entrants, notify }: Prop
   const closedMessage = event.status === 'CANCELLED' ? 'This event was cancelled.' :
     complete ? 'Results for this event are final.' : 'Scoring opens when you start the event.';
 
+  const finishParts = performance.split(':');
+  function updateFinishPart(index: number, value: string) {
+    const next = [...finishParts.slice(0, 3)];
+    while (next.length < 3) next.push('');
+    next[index] = value.replace(/\D/g, '').slice(0, index === 0 ? 3 : 2);
+    setPerformance(next.join(':'));
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!canScore || saving) return;
@@ -106,9 +114,17 @@ export default function EventScoring({ event, category, entrants, notify }: Prop
           setAthlete(e.target.value); setPerformance(existing?.score ?? ''); setNotes(existing?.detail ?? '');
           setRank(String(existing?.rank ?? 1));
         }} required>{entrants.map(u => <MenuItem value={u.id} key={u.id}>{fullName(u)}</MenuItem>)}</TextField>
-        <TextField label={category.scoreLabel} type={timed ? 'time' : 'number'} value={performance} onChange={e => setPerformance(e.target.value)}
-          helperText={timed ? 'Hours, minutes and seconds' : undefined}
-          inputProps={timed ? { step: 1 } : { min: 0, step: 'any' }} required />
+        {timed ? <div className="ops-finish-time" role="group" aria-label="Finish time">
+          <TextField label="Hours" type="text" value={finishParts[0] ?? ''} onChange={e => updateFinishPart(0, e.target.value)}
+            placeholder="00" inputProps={{ inputMode: 'numeric', maxLength: 3, 'aria-label': 'Hours' }} required />
+          <span aria-hidden="true">:</span>
+          <TextField label="Minutes" type="text" value={finishParts[1] ?? ''} onChange={e => updateFinishPart(1, e.target.value)}
+            placeholder="00" inputProps={{ inputMode: 'numeric', maxLength: 2, 'aria-label': 'Minutes' }} required />
+          <span aria-hidden="true">:</span>
+          <TextField label="Seconds" type="text" value={finishParts[2] ?? ''} onChange={e => updateFinishPart(2, e.target.value)}
+            placeholder="00" inputProps={{ inputMode: 'numeric', maxLength: 2, 'aria-label': 'Seconds' }} required />
+        </div> : <TextField label={category.scoreLabel} type="number" value={performance} onChange={e => setPerformance(e.target.value)}
+          inputProps={{ min: 0, step: 'any' }} required />}
         {!timed && <TextField label="Position" type="number" value={rank} onChange={e => setRank(e.target.value)} required inputProps={{ min: 1 }} />}
         <TextField className="ops-span-two" label="Result notes (optional)" value={notes} onChange={e => setNotes(e.target.value)} />
       </>}

@@ -153,13 +153,13 @@
   box-shadow: inset 0 7px 19px #1e100dcc; }
 .trophy-display__grid { list-style: none; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: end;
   gap: 10px; padding: 12px 10px 6px; margin: 0; border-bottom: 5px ridge #aa875c; }
-.trophy-display__grid li { width: min(106px, 29%); }
-.trophy-display__grid li:has(.trophy-tile) { width: min(142px, 46%); }
+.trophy-display__grid li { width: min(198px, 100%); }
+.trophy-display__grid li:has(.trophy-tile) { width: min(114px, 100%); }
 .trophy-tile { display: grid; place-items: center; width: 100%; min-height: 44px;
   padding: 0; background: transparent; border: 0; cursor: pointer; }
 .trophy-tile:focus-visible { outline: 2px solid #ffe4a6; }
 .trophy-stage--bay { display: grid; place-items: center; width: 100%; height: 100%; background: transparent; }
-.trophy-stage--bay .trophy-shelf-art { width: min(100%, 130px); }
+.trophy-stage--bay .trophy-shelf-art { width: min(100%, 96px); }
 .wood-case__empty strong { padding: 4px 10px; border: 1px solid #e1c890; background: #dfc493; }
 .wood-case__empty { position: relative; min-height: 195px; display: grid; align-content: center; justify-items: center; gap: 10px; text-align: center; padding: 12px; }
 .wood-case__empty::before { top: 6px; left: 25%; box-shadow: 0 0 10px 3px #ffd3949e; }
@@ -193,7 +193,7 @@
   perspective: 850px;
   color: #20374a;
 }
-.record-plate .record-model { zoom: .333333; }
+.record-plate .record-model { zoom: .5; }
 .record-plate:focus-visible { outline: 2px solid #ffe4a6; }
 .record-model {
   display: block;
@@ -271,8 +271,10 @@
 .record-inspect__control input { width: 100%; accent-color: #a9894d; }
 .record-inspect p { font-size: 13px; overflow-wrap: anywhere; }
 
-.award-plaque { display: grid; gap: 2px; max-width: 100%; padding: 4px 9px; text-align: center; overflow-wrap: anywhere;
+.award-plaque { display: grid; gap: 1px; max-width: 98px; padding: 2px 5px; text-align: center; overflow-wrap: anywhere;
   color: #302316; border: 1px solid #d5b67e; border-radius: 2px; background: linear-gradient(115deg,#bf995f,#ead3a6 48%,#c5a271); }
-.award-plaque small { font: 600 9px/1.2 Arial,sans-serif; text-transform: uppercase; }
-.award-plaque strong { font: bold 14px/1.15 Georgia,serif; }
-.award-plaque span { font: 10px/1.2 Arial,sans-serif; }
+.award-plaque small { font: 600 8px/1.15 Arial,sans-serif; text-transform: uppercase; }
+.award-plaque strong { font: bold 11px/1.15 Georgia,serif; }
+.award-plaque span { font: 9px/1.15 Arial,sans-serif; }
+
+.award-plaque > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

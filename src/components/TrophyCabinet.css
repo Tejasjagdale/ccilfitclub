@@ -265,10 +265,11 @@
 }
 .record-plate__seal svg { width: 60%; height: auto; }
 .record-inspect { padding: 24px 18px; color: var(--pace-ink); }
-.record-inspect h2 { margin: 0 32px 16px 0; font-size: 20px; }
+.record-inspect__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .record-inspect__stage { perspective: 1000px; padding: 24px 12%; background: radial-gradient(#536047,#19271e); color: #20374a; }
-.record-inspect__control { display: grid; gap: 8px; margin-top: 18px; font-size: 13px; text-align: center; }
-.record-inspect__control input { width: 100%; accent-color: #a9894d; }
+.record-inspect__drag { cursor: grab; touch-action: none; user-select: none; }
+.record-inspect__drag:active { cursor: grabbing; }
+.record-inspect__drag:focus-visible { outline: 2px solid #d7f47a; outline-offset: 3px; }
 .record-inspect p { font-size: 13px; overflow-wrap: anywhere; }
 
 .award-plaque { display: grid; gap: 1px; max-width: 98px; padding: 2px 5px; text-align: center; overflow-wrap: anywhere;

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, type FormEvent } from 'react';
 import { Alert, Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, TextField } from '@mui/material';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
@@ -14,6 +15,7 @@ import type { Competition } from '../../types/domain';
 import { SportIcon } from '../../components/SportIcon';
 import EventScoring from './EventScoring';
 import RecordDialog from './RecordDialog';
+import { athleteProfileLink } from '../../data/athleteEvents';
 
 interface Props { event: Competition; onBack: () => void; notify: (message: string) => void }
 
@@ -112,7 +114,7 @@ export default function EventControl({ event, onBack, notify }: Props) {
         <section className="ops-panel ops-inset" aria-labelledby="ops-roster-title">
           <div className="ops-panel-heading"><div><h2 id="ops-roster-title">Participants</h2><p>{entrants.length} registered</p></div>{canRegister && <Button className="ops-secondary" startIcon={<AddRounded />} disabled={!eligible.length} onClick={() => { setParticipantId(''); setRegistrationError(''); setAddingParticipant(true); }}>Add athlete</Button>}</div>
           {entrants.length ? entrants.map(user => <div className="ops-roster-row" key={user.id}>
-            <span className="ops-avatar">{user.firstName[0]}{user.lastName[0]}</span><span><strong>{user.firstName} {user.lastName}</strong><small>{user.employeeId}</small></span>
+            <span className="ops-avatar">{user.firstName[0]}{user.lastName[0]}</span><span><Link className="ops-athlete-link" to={athleteProfileLink(user)}><strong>{user.firstName} {user.lastName}</strong></Link><small>{user.employeeId}</small></span>
           </div>) : <p className="ops-muted">No registrations yet.</p>}
         </section>
         {finished && <section className="ops-panel ops-inset">

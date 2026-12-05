@@ -9,7 +9,7 @@ import SportsScoreRounded from '@mui/icons-material/SportsScoreRounded';
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import { SportIcon, sportStyle } from '../components/SportIcon';
 import { useAppData } from '../context/AppDataContext';
-import { athleteName, editionDate, standingsStage } from '../data/athleteEvents';
+import { athleteName, athleteProfileLink, editionDate, standingsStage } from '../data/athleteEvents';
 import { eventStatus, formatEventDate, registrationOpen, statusLabel } from '../data/competitionLifecycle';
 import { roundLabel } from '../data/scoring';
 import type { EventRecord } from '../types/domain';
@@ -99,14 +99,14 @@ export default function EventDetailPage() {
           <thead><tr><th scope="col">Rank</th><th scope="col">Athlete</th><th scope="col">{currentScoreLabel}</th></tr></thead>
           <tbody>{standings.map(result => <tr key={result.id} className={result.userId === currentUser?.id ? 'ath-own-result' : ''}>
             <td><span className={`ath-rank${result.rank === 1 ? ' ath-rank-first' : ''}`}>{result.rank}</span></td>
-            <td><strong>{personName(result.userId)}</strong>{result.userId === currentUser?.id && <span className="ath-you">You</span>}{result.detail && <small>{result.detail}</small>}</td>
+            <td><Link className="ath-athlete-link" to={athleteProfileLink(people.get(result.userId))}><strong>{personName(result.userId)}</strong></Link>{result.userId === currentUser?.id && <span className="ath-you">You</span>}{result.detail && <small>{result.detail}</small>}</td>
             <td><b>{result.score}</b></td>
           </tr>)}</tbody>
         </table>}
         {editionMatches.length > 0 && <div className="ath-matches">
           <h3>Match results</h3>
           <ul>{editionMatches.map(match => <li key={match.id}>
-            <div><strong>{personName(match.winnerId)} defeated {personName(match.opponentId)}</strong>
+            <div><strong><Link className="ath-athlete-link" to={athleteProfileLink(people.get(match.winnerId))}>{personName(match.winnerId)}</Link> defeated <Link className="ath-athlete-link" to={athleteProfileLink(people.get(match.opponentId))}>{personName(match.opponentId)}</Link></strong>
               <span>{roundLabel(match.stage)} · Margin {match.winnerScore - match.opponentScore}</span></div>
             <b>{match.winnerScore}–{match.opponentScore}</b>
           </li>)}</ul>
@@ -133,7 +133,7 @@ export default function EventDetailPage() {
       <div className="ath-panel-heading"><span className="ath-section-icon ath-icon-registration"><GroupsOutlined /></span>
         <h2 id="ath-participants-title">Participants</h2><span className="ath-section-count">{participants.length}</span>
       </div>
-      <ul>{participants.map(id => <li key={id}>{personName(id)}{id === currentUser?.id && <span> (you)</span>}</li>)}</ul>
+      <ul>{participants.map(id => <li key={id}><Link className="ath-athlete-link" to={athleteProfileLink(people.get(id))}>{personName(id)}</Link>{id === currentUser?.id && <span> (you)</span>}</li>)}</ul>
     </section>}
   </>;
 }

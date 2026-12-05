@@ -4,3 +4,5 @@
 .pace-tone-blue { --pace-tone-bg: #e6f0ef; --pace-tone-ink: #3d6b68; }
 .pace-tone-violet { --pace-tone-bg: #f0eaf8; --pace-tone-ink: #725787; }
 .pace-chess-mark { font-family: 'Segoe UI Symbol', serif; font-size: 1.13em; line-height: 1; }
+.pace-tone-sky { --pace-tone-bg: #deedff; --pace-tone-ink: #355f95; }
+.pace-tone-amber { --pace-tone-bg: #fff0ca; --pace-tone-ink: #865916; }

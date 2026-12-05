@@ -89,16 +89,9 @@ function AwardTile({ item, onOpen, lazy, reveal, renderFrame }: {
   renderFrame: ReturnType<typeof useAwardShelf>;
 }) {
   const { model, award } = item;
-  return <button type="button" className="trophy-tile" aria-haspopup="dialog" onClick={onOpen}>
+  return <button type="button" className="trophy-tile" aria-label={award ? [award.event, award.title, award.placement].join(', ') : modelLabel(model)} aria-haspopup="dialog" onClick={onOpen}>
     <span className={`trophy-stage trophy-stage--${model.metal} trophy-stage--bay`}>
       <AwardShelfArt model={model} poster={posterFor(model)} lazy={lazy} reveal={reveal} renderFrame={renderFrame} />
-    </span>
-    <span className="trophy-tile__label">
-      <span className="trophy-tile__copy">
-        <span className="trophy-tile__event">{award?.event ?? 'Design preview'}</span>
-        <strong>{award?.title ?? modelLabel(model)}</strong>
-        {award && <span className="trophy-tile__placement">{award.placement}</span>}
-      </span>
     </span>
   </button>;
 }
@@ -159,11 +152,11 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
       <div className="wood-case">
         <div className="wood-case__interior">
           {(items.length || (!preview && records.length)) ? <ul className="trophy-display__grid">
-            {!preview && records.length > 0 && <li className="record-shelf">
-              {records.map(record => <RecordPlate key={record.id} record={record} holder={holder} />)}
-            </li>}
+            {!preview && records.map(record => <li key={'record-' + record.id}>
+              <RecordPlate record={record} holder={holder} />
+            </li>)}
             {items.map((item, index) => <li key={item.award?.id ?? `${item.model.kind}-${item.model.metal}`}>
-              <AwardTile item={item} lazy={index >= 3} reveal={false} renderFrame={renderFrame} onOpen={() => {
+              <AwardTile item={item} lazy={index >= 3} reveal renderFrame={renderFrame} onOpen={() => {
                 setSelection(item);
                 setDetailsOpen(true);
               }} />

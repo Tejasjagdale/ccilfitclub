@@ -274,7 +274,6 @@
 .award-plaque { display: grid; gap: 1px; max-width: 98px; padding: 2px 5px; text-align: center; overflow-wrap: anywhere;
   color: #302316; border: 1px solid #d5b67e; border-radius: 2px; background: linear-gradient(115deg,#bf995f,#ead3a6 48%,#c5a271); }
 .award-plaque small { font: 600 8px/1.15 Arial,sans-serif; text-transform: uppercase; }
-.award-plaque strong { font: bold 11px/1.15 Georgia,serif; }
 .award-plaque span { font: 9px/1.15 Arial,sans-serif; }
 
 .award-plaque > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

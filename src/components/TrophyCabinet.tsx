@@ -94,7 +94,7 @@ function AwardTile({ item, onOpen, lazy, reveal, renderFrame }: {
       <AwardShelfArt model={model} poster={posterFor(model)} lazy={lazy} reveal={reveal} renderFrame={renderFrame} />
     </span>
     {award && <span className="award-plaque">
-      <small>{award.event}</small><strong>{award.title}</strong><span>{award.placement}</span>
+      <small>{award.event}</small><span>{award.placement}</span>
     </span>}
   </button>;
 }

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, TextField } from '@mui/material';
+import { Alert, Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, TextField } from '@mui/material';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import AddRounded from '@mui/icons-material/AddRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
@@ -18,7 +18,11 @@ import RecordDialog from './RecordDialog';
 interface Props { event: Competition; onBack: () => void; notify: (message: string) => void }
 
 export default function EventControl({ event, onBack, notify }: Props) {
-  const { categories, registrations, users, today, setCompetitionStatus, deleteEdition, updateDeadline } = useAppData();
+  const { categories, registrations, users, today, setCompetitionStatus, deleteEdition, updateDeadline, register } = useAppData();
+  const [addingParticipant, setAddingParticipant] = useState(false);
+  const [participantId, setParticipantId] = useState('');
+  const [registering, setRegistering] = useState(false);
+  const [registrationError, setRegistrationError] = useState('');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [confirm, setConfirm] = useState<'end' | 'cancel' | 'delete' | null>(null);
   const [editing, setEditing] = useState(false);
@@ -35,6 +39,8 @@ export default function EventControl({ event, onBack, notify }: Props) {
   const ready = canStart(event, today);
   const ids = new Set(registrations.filter(r => r.competitionId === event.id && r.status === 'REGISTERED').map(r => r.userId));
   const entrants = users.filter(u => ids.has(u.id));
+  const eligible = users.filter(u => u.role === 'ATHLETE' && u.status === 'ACTIVE' && !ids.has(u.id));
+  const canRegister = registrationOpen(event, today) && (event.capacity === 0 || entrants.length < event.capacity);
   const step = finished ? 3 : live ? 2 : ready || event.status === 'UPCOMING' ? 1 : 0;
   const deadlineLabel = formatEventDate(event.registrationDeadline);
   const lifecycle = [
@@ -97,7 +103,7 @@ export default function EventControl({ event, onBack, notify }: Props) {
       <EventScoring event={event} category={category} entrants={entrants} notify={notify} />
       <div className="ops-dashboard-side">
         <section className="ops-panel ops-inset" aria-labelledby="ops-roster-title">
-          <div className="ops-panel-heading"><div><h2 id="ops-roster-title">Participants</h2><p>{entrants.length} registered</p></div></div>
+          <div className="ops-panel-heading"><div><h2 id="ops-roster-title">Participants</h2><p>{entrants.length} registered</p></div>{canRegister && <Button className="ops-secondary" startIcon={<AddRounded />} disabled={!eligible.length} onClick={() => { setParticipantId(''); setRegistrationError(''); setAddingParticipant(true); }}>Add athlete</Button>}</div>
           {entrants.length ? entrants.map(user => <div className="ops-roster-row" key={user.id}>
             <span className="ops-avatar">{user.firstName[0]}{user.lastName[0]}</span><span><strong>{user.firstName} {user.lastName}</strong><small>{user.employeeId}</small></span>
           </div>) : <p className="ops-muted">No registrations yet.</p>}
@@ -108,6 +114,29 @@ export default function EventControl({ event, onBack, notify }: Props) {
         </section>}
       </div>
     </div>
+    {addingParticipant && <Dialog open onClose={() => { if (!registering) setAddingParticipant(false); }} fullWidth maxWidth="xs" PaperProps={{ className: 'ops-dialog' }} aria-labelledby="ops-add-participant-title">
+      <DialogTitle id="ops-add-participant-title">Register athlete</DialogTitle>
+      <DialogContent>
+        <DialogContentText sx={{ mb: 2 }}>{event.name}</DialogContentText>
+        {registrationError && <Alert severity="error" sx={{ mb: 2 }}>{registrationError}</Alert>}
+        <Autocomplete options={eligible} value={eligible.find(user => user.id === participantId) ?? null}
+          onChange={(_, person) => setParticipantId(person?.id ?? '')}
+          getOptionLabel={person => [person.firstName + ' ' + person.lastName, person.employeeId].filter(Boolean).join(' · ')}
+          renderInput={params => <TextField {...params} label="Search by name or employee ID" />} />
+      </DialogContent>
+      <DialogActions>
+        <Button className="ops-secondary" disabled={registering} onClick={() => setAddingParticipant(false)}>Cancel</Button>
+        <Button className="ops-primary" disabled={!participantId || !canRegister || registering} onClick={async () => {
+          setRegistering(true);
+          try {
+            if (await register(event.id, participantId)) {
+              setAddingParticipant(false);
+              notify('Athlete registered.');
+            } else setRegistrationError('Registration failed. Check the event deadline, capacity and athlete status.');
+          } finally { setRegistering(false); }
+        }}>{registering ? 'Registering…' : 'Register athlete'}</Button>
+      </DialogActions>
+    </Dialog>}
     {addingRecord && <RecordDialog initialEdition={event} onClose={() => setAddingRecord(false)} onSaved={(_, replaced) => {
       setAddingRecord(false); notify(replaced ? 'Record replaced.' : 'Record published.');
     }} />}

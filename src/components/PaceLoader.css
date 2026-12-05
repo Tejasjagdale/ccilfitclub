@@ -1,45 +1,100 @@
 .pace-loader {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 14px;
   color: var(--mui-palette-text-primary, #1b272b);
 }
 .pace-loader--screen { min-height: 100vh; min-height: 100dvh; }
 .pace-loader--section { min-height: 45vh; }
-.pace-loader__art { display: block; width: 76px; height: auto; }
-.sprinter-singlet { stroke: var(--mui-palette-secondary-main, #b2d560); }
-.sprinter-far { opacity: .55; --stride-phase: -.33s; }
-.sprinter-thigh, .sprinter-shin, .sprinter-arm {
-  animation-duration: .66s;
-  animation-delay: var(--stride-phase, 0s);
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
+.pace-loader__art {
+  --loader-accent: #a9ce65;
+  --loader-surface: #203c2c;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  aspect-ratio: 1;
+  border-radius: 26%;
+  background: var(--loader-surface);
+  color: var(--loader-accent);
+  box-shadow: 0 8px 24px #142c2222;
 }
-.sprinter-thigh { transform-origin: 35px 32px; animation-name: sprinter-stride; }
-.sprinter-shin { transform-origin: 44px 42px; animation-name: sprinter-kick; }
-.sprinter-arm { transform-origin: 43px 20px; animation-name: sprinter-drive; }
-.pace-loader--inline { display: inline-flex; color: inherit; }
-.pace-loader--inline .pace-loader__art { width: 24px; }
-.pace-loader__label {
+.pace-loader__art::after {
+  content: '';
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  inset: 7%;
+  border: 1px solid #b2d56030;
+  border-radius: 23%;
+  pointer-events: none;
 }
-@keyframes sprinter-stride {
-  0%, 100% { transform: rotate(-44deg); }
-  50% { transform: rotate(70deg); }
+
+/* A barbell performs controlled repetitions. */
+.pace-lift {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 76%;
+  height: 45%;
+  animation: pace-raise 1.25s cubic-bezier(.45,0,.55,1) infinite;
 }
-@keyframes sprinter-kick {
-  0%, 100% { transform: rotate(20deg); }
-  25% { transform: rotate(-25deg); }
-  66% { transform: rotate(62deg); }
+.pace-lift::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 12%;
+  border-radius: 99px;
+  background: currentColor;
 }
-@keyframes sprinter-drive {
-  0%, 100% { transform: rotate(38deg); }
-  50% { transform: rotate(-85deg); }
+.pace-lift i { z-index: 1; width: 11%; height: 65%; border-radius: 3px; background: currentColor; }
+.pace-lift i:nth-child(2), .pace-lift i:nth-child(4) { height: 90%; margin-inline: 3%; }
+.pace-lift i:nth-child(3) { width: 34%; height: 0; }
+@keyframes pace-raise {
+  0%,100% { transform: translateY(14%) rotate(-4deg); }
+  50% { transform: translateY(-24%) rotate(0); }
+}
+
+/* A luminous heart-rate trace sweeps across a monitor. */
+.pace-pulse {
+  position: relative;
+  width: 78%;
+  height: 47%;
+  background: repeating-linear-gradient(90deg,transparent 0 15%,#b2d56016 15% 16%);
+  border-block: 1px solid #b2d56030;
+}
+.pace-pulse i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg,#a9ce6540,currentColor 58%,#edffd2 75%,currentColor);
+  clip-path: polygon(0 50%,23% 50%,32% 35%,41% 65%,52% 6%,62% 87%,71% 45%,80% 50%,100% 50%,100% 58%,79% 58%,72% 53%,61% 100%,52% 25%,42% 80%,32% 48%,25% 58%,0 58%);
+  background-size: 200% 100%;
+  animation: pace-heartbeat 1.5s linear infinite;
+}
+@keyframes pace-heartbeat { from { background-position: 140% 0; } to { background-position: -100% 0; } }
+
+/* Three offset lanes circle like a running track. */
+.pace-track { position: relative; width: 72%; aspect-ratio: 1; transform: rotate(-32deg); }
+.pace-track i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #a9ce6540;
+  border-top: 3px solid currentColor;
+  border-radius: 50%;
+  animation: pace-lap 1.25s linear infinite;
+}
+.pace-track i:nth-child(2) { inset: 15%; animation-delay: -.3s; }
+.pace-track i:nth-child(3) { inset: 30%; animation-delay: -.6s; }
+@keyframes pace-lap { to { transform: rotate(360deg); } }
+
+.pace-loader__label { font-size: 13px; font-weight: 650; letter-spacing: .02em; }
+.pace-loader--inline { display: inline-flex; color: inherit; gap: 0; }
+.pace-loader--inline .pace-loader__art { width: 24px; background: transparent; box-shadow: none; color: inherit; }
+.pace-loader--inline .pace-loader__art::after { display: none; }
+.pace-loader--inline .pace-loader__label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sprinter-thigh, .sprinter-shin, .sprinter-arm { animation-play-state: paused; }
+  .pace-lift, .pace-pulse i, .pace-track i { animation: none; }
 }

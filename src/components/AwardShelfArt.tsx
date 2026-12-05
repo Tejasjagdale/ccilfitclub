@@ -50,70 +50,77 @@ function setLive(canvas: HTMLCanvasElement, live: boolean) {
 
 export default function AwardShelfArt({ model: { kind, metal }, poster, lazy, reveal, renderFrame }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const version = useRef(0);
+  const pointer = useRef<{ turn: number; tilt: number } | null>(null);
 
   useEffect(() => {
-    const element = canvas.current;
-    if (!element || !reveal || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches ||
-      typeof IntersectionObserver === 'undefined') return;
-    const controller = ++version.current;
+    const target = canvas.current;
+    if (!target || !reveal || typeof IntersectionObserver === 'undefined') return;
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    let visible = false;
+    let active = false;
+    let generation = 0;
     let frame = 0;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      let started = 0;
-      let lastFrame = 0;
-      function animate(now: number) {
-        if (!element || version.current !== controller) return;
-        started ||= now;
-        const progress = Math.min(1, (now - started) / 720);
-        if (progress === 1) {
-          version.current++;
-          setLive(element, false);
-          return;
-        }
-        if (now - lastFrame >= 38) {
-          lastFrame = now;
-          const remaining = (1 - progress) ** 3;
-          void renderFrame(element, { kind, metal }, -40 * remaining, .06 * remaining).then(drawn => {
-            if (controller !== version.current) return;
-            if (drawn) setLive(element, true);
-            else version.current++;
-          });
+    let turn = 0;
+    let last = 0;
+
+    function sync() {
+      if (!target) return;
+      const element = target;
+      const enabled = visible && motion.matches && !document.hidden;
+      if (enabled === active) return;
+      active = enabled;
+      const token = ++generation;
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (!enabled) {
+        setLive(element, false);
+        return;
+      }
+      async function animate(now: number) {
+        if (generation !== token) return;
+        const elapsed = last ? now - last : 0;
+        if (!last || elapsed >= 50) {
+          last = now;
+          if (!pointer.current) turn = (turn + Math.min(elapsed, 120) * .0225) % 360;
+          const drawn = await renderFrame(element, { kind, metal },
+            turn + (pointer.current?.turn ?? 0), pointer.current?.tilt ?? 0);
+          if (generation !== token) return;
+          setLive(element, drawn);
+          if (!drawn) return;
         }
         frame = requestAnimationFrame(animate);
       }
       frame = requestAnimationFrame(animate);
-    }, { threshold: .35 });
-    observer.observe(element);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(target);
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
     return () => {
-      version.current++;
-      observer.disconnect();
+      generation++;
       cancelAnimationFrame(frame);
-      setLive(element, false);
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+      setLive(target, false);
     };
   }, [kind, metal, reveal, renderFrame]);
 
   function track(event: PointerEvent<HTMLSpanElement>) {
-    const element = canvas.current;
-    if (!element || event.pointerType === 'touch' ||
-      !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    if (event.pointerType === 'touch') return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    const turn = ((event.clientX - bounds.left) / bounds.width - .5) * 92;
-    const tilt = (.5 - (event.clientY - bounds.top) / bounds.height) * .36;
-    const request = ++version.current;
-    void renderFrame(element, { kind, metal }, turn, tilt).then(drawn => {
-      if (request !== version.current) return;
-      setLive(element, drawn);
-    });
+    pointer.current = {
+      turn: ((event.clientX - bounds.left) / bounds.width - .5) * 92,
+      tilt: (.5 - (event.clientY - bounds.top) / bounds.height) * .36,
+    };
   }
 
-  function reset() {
-    version.current++;
-    if (canvas.current) setLive(canvas.current, false);
-  }
-
-  return <span className="trophy-shelf-art" onPointerMove={track} onPointerLeave={reset} aria-hidden="true">
+  return <span className="trophy-shelf-art" onPointerMove={track}
+    onPointerLeave={() => { pointer.current = null; }} aria-hidden="true">
     <img className="trophy-artwork" src={poster} alt="" width="440" height="440"
       loading={lazy ? 'lazy' : 'eager'} decoding="async" />
     <canvas ref={canvas} />

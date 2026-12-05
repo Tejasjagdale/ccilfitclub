@@ -20,6 +20,7 @@ export default function StationBoard({ event, edit = false }: { event: Competiti
     const result = entries.find(r => r.userId === id);
     return { id, name: user ? user.firstName + ' ' + user.lastName : 'Unknown athlete', rank: result?.stationRanks?.[station] || 0 };
   }).sort((a, b) => (a.rank || Infinity) - (b.rank || Infinity) || a.name.localeCompare(b.name));
+  const started = event.status === 'LIVE' || event.status === 'COMPLETED';
   const finished = rows.filter(r => r.rank).length;
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -31,12 +32,13 @@ export default function StationBoard({ event, edit = false }: { event: Competiti
     } finally { setBusy(false); }
   }
   return <section className="station-board">
-    <header><small>HYROX CIRCUIT</small><h3>Station results</h3></header>
+    <header><small>HYROX CIRCUIT</small><h3>{started ? 'Station results' : 'Station lineup'}</h3></header>
     <div className="station-track" aria-label="Choose a station">{stations.map((name, i) =>
       <button type="button" key={i} aria-pressed={i === station} disabled={busy} onClick={() => { select(i); choose(''); setRank(''); announce(''); }}>
         <b>{String(i + 1).padStart(2, '0')}</b>{name}</button>)}</div>
-    <h4>{stations[station]}</h4><p>{finished} of {rows.length} athletes finished</p>
+    <h4>{stations[station]}</h4>{started && <><p>{finished} of {rows.length} athletes finished</p>
     <progress aria-label="Station completions" value={finished} max={rows.length || 1} />
+    </>}
     {edit && event.status === 'LIVE' && rows.length > 0 && <form onSubmit={submit}>
       <TextField select required size="small" label="Athlete" value={athlete} disabled={busy} onChange={e => {
         choose(e.target.value); setRank(String(rows.find(r => r.id === e.target.value)?.rank || '')); announce('');
@@ -45,7 +47,8 @@ export default function StationBoard({ event, edit = false }: { event: Competiti
       <Button type="submit" disabled={busy || !athlete}>Save rank</Button>
     </form>}
     {message && <p role="status">{message}</p>}
-    <ul>{rows.map(r => <li key={r.id}><strong>{r.name}</strong><span>{r.rank ? '#' + r.rank : 'Awaiting result'}</span></li>)}</ul>
+    {started && <ul>{rows.map(r => <li key={r.id}><strong>{r.name}</strong><span>{r.rank ? '#' + r.rank : 'Awaiting result'}</span></li>)}</ul>}
+    <p>Overall rank follows stations completed, then lowest total of station ranks. Equal totals share a place.</p>
     {edit && entries.length > 0 && <><h4>Overall standings</h4><ul>{entries.slice().sort((a, b) => a.rank - b.rank).map(r =>
       <li key={r.id}><strong>#{r.rank} · {rows.find(row => row.id === r.userId)?.name}</strong><span>{r.score} stations</span></li>)}</ul></>}
   </section>;

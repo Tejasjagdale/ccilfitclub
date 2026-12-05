@@ -79,9 +79,10 @@ interface AppContextValue extends AppData {
   importDemo: () => Promise<boolean>;
   unregister: (competitionId: string) => Promise<boolean>;
   register: (competitionId: string, userId: string) => Promise<boolean>;
-  createCompetition: (sport: CreatableSport, name: string, deadline: string) => Promise<string | null>;
+  createCompetition: (sport: CreatableSport, name: string, deadline: string, stations?: string[]) => Promise<string | null>;
   deleteEdition: (id: string) => Promise<boolean>;
   setCompetitionStatus: (id: string, status: NextStatus) => Promise<boolean>;
+  saveStation: (edition: string, athlete: string, station: number, rank: number) => Promise<boolean>;
   saveResult: (result: ResultInput) => Promise<boolean>;
   saveMatch: (match: MatchInput) => Promise<boolean>;
   deleteAllTimeRecord: (record: EventRecord) => Promise<boolean>;
@@ -279,14 +280,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       return { ...d, registrations: d.registrations.filter(row =>
         !(row.competitionId === competitionId && row.userId === user.id && row.status === 'REGISTERED')) };
     }, { eventId: competitionId }),
-    createCompetition: async (sport, name, deadline) => {
+    createCompetition: async (sport, name, deadline, stations = []) => {
       const today = eventDay();
       const eventName = name.trim();
+      if (stations.length && (sport !== 'HYROX' || stations.length > 64 || stations.some(s => !s.trim() || s.length > 64))) return null;
       const category = creatableSports.includes(sport) && categories.find(c => c.id === sport);
       if (!isAdminSession(data) || !category || !eventName || !validDay(deadline)) return null;
       const id = crypto.randomUUID();
       const competition: Competition = {
-        id, eventId: sport, name: eventName, venue: '',
+        id, eventId: sport, name: eventName, ...(stations.length && { stations: stations.map(s => s.trim()) }), venue: '',
         description: category.description, registrationStart: deadline < today ? deadline : today, registrationDeadline: deadline,
         startAt: '', endAt: '', status: 'REGISTRATION_OPEN', capacity: 0, createdBy: admin.id,
       };
@@ -316,6 +318,34 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         };
       }, { eventId: id });
     },
+    saveStation: (edition, athlete, station, rank) => setData(d => {
+      const event = d.competitions.find(c => c.id === edition);
+      const count = event?.stations?.length ?? 0;
+      if (!isAdminSession(d) || event?.status !== 'LIVE' || !isEntrant(d, edition, athlete) ||
+          !Number.isInteger(station) || station < 0 || station >= count || !Number.isSafeInteger(rank) || rank < 0) return d;
+      const rows = d.results.filter(r => r.competitionId === edition);
+      const previous = rows.find(r => r.userId === athlete);
+      const ranks = [...(previous?.stationRanks ?? Array<number>(count).fill(0))];
+      ranks[station] = rank;
+      const completed = ranks.filter(Boolean).length;
+      const updated = rows.filter(r => r.userId !== athlete);
+      if (completed) updated.push({
+        id: previous?.id ?? edition + '~' + athlete, competitionId: edition, userId: athlete,
+        stage: 'OVERALL', rank: 0, score: completed + '/' + count, scoreLabel: 'Stations', detail: '',
+        status: 'PENDING', updatedAt: new Date().toISOString(), stationRanks: ranks,
+      });
+      const leaderboard = updated.map(row => ({
+        row, completed: row.stationRanks?.filter(Boolean).length ?? 0,
+        points: row.stationRanks?.reduce((a, b) => a + b, 0) ?? 0,
+      })).sort((a, b) => b.completed - a.completed || a.points - b.points);
+      let place = 0;
+      const results = leaderboard.map((entry, index) => {
+        const prior = leaderboard[index - 1];
+        if (!prior || prior.completed !== entry.completed || prior.points !== entry.points) place = index + 1;
+        return { ...entry.row, rank: place };
+      });
+      return { ...d, results: [...d.results.filter(r => r.competitionId !== edition), ...results] };
+    }, { eventId: edition }),
     saveResult: input => {
       const id = crypto.randomUUID();
       const updatedAt = new Date().toISOString();
@@ -323,7 +353,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         const event = d.competitions.find(c => c.id === input.competitionId);
         if (!isAdminSession(d) || !event || event.status !== 'LIVE' || !isEntrant(d, event.id, input.userId)) return d;
         const category = getCategory(d, event);
-        if (!category || category.format === 'KNOCKOUT') return d;
+        if (event.stations?.length || !category || category.format === 'KNOCKOUT') return d;
         const timed = category.unit === 'time';
         const score = timed ? normalizeFinishTime(input.score) : input.score.trim();
         if (!score || (!timed && (!Number.isFinite(Number(score)) || Number(score) < 0 || !Number.isInteger(input.rank) || input.rank! < 1))) return d;

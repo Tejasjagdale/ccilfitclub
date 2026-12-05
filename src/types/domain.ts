@@ -36,6 +36,6 @@ export interface EventRecord {
 export type RecordEntry = Omit<EventRecord, 'id' | 'verifiedBy'>;
 
 export interface CabinetAward {
-  id: string; event: string; title: string; date: string; type: 'hyrox' | 'chess' | 'run';
+  id: string; event: string; title: string; date: string; type: 'hyrox' | 'chess' | 'carrom' | 'run';
   placement: string; detail: string; finish?: string;
 }

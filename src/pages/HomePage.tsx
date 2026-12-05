@@ -31,6 +31,8 @@ export default function HomePage() {
     live: competitions.filter(event => event.status === 'LIVE').sort((a, b) => editionDate(b).localeCompare(editionDate(a))),
     previous: competitions.filter(event => event.status === 'COMPLETED').sort((a, b) => editionDate(b).localeCompare(editionDate(a))),
   };
+  const featuredTab = events.live.length ? 'live' : events.registration.length ? 'registration' : 'previous';
+  const feature = events[featuredTab][0];
   const rosterByEvent = new Map<string, Registration[]>();
   registrations.filter(registration => registration.status === 'REGISTERED').forEach(row => {
     const roster = rosterByEvent.get(row.competitionId) ?? [];
@@ -83,7 +85,8 @@ export default function HomePage() {
   }
 
   return <>
-    <EventHero />
+    <EventHero feature={feature} tab={featuredTab} caption={!feature ? 'Event calendar' : featuredTab === 'live' ? 'Live competition' :
+      featuredTab === 'registration' ? 'Registration closing next' : 'Latest result'} />
     <section className="ath-panel ath-event-browser" aria-label="Browse events">
       <Tabs className="ath-event-tabs" value={activeTab} variant="fullWidth" selectionFollowsFocus
         aria-label="Event status" onChange={(_, tab: EventGroup) => {

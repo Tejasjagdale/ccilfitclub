@@ -3,6 +3,7 @@ import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import TrophyCabinet from '../components/TrophyCabinet';
 import { SportIcon } from '../components/SportIcon';
 import { useAppData } from '../context/AppDataContext';
+import { podiumAwards } from '../data/podiumAwards';
 import { athleteName, eventLink } from '../data/athleteEvents';
 import { formatEventDate, statusLabel } from '../data/competitionLifecycle';
 
@@ -14,7 +15,7 @@ export default function AthleteProfilePage() {
 
   if (!person) return <><Link to="/athletes">All athletes</Link><h1 className="ath-page-title">Athlete not found</h1></>;
 
-  const awards = directory[person.id] ?? [];
+  const awards = [...podiumAwards(person.id, competitions, results), ...(directory[person.id] ?? [])];
   const heldRecords = records.filter(record => record.userId === person.id).map(record => ({
     ...record, sportName: categories.find(category => category.id === record.eventId)?.name ?? record.eventId,
   }));

@@ -74,9 +74,9 @@ Removed employees lose sign-in access. The portal uses a single Employee ID fiel
 2. Select any part of an event row, including its icon, deadline, registration badge, or empty space, to open that edition’s description and details. The row link also works from the keyboard. **Register** saves an entry directly from the dashboard or from the edition page. The action is available to active athletes while registration is open and space remains.
 3. Follow an edition’s live standings or revisit completed results. Event details show the sport, description, status, venue or start time when available, registered count, participants, standings, and matches. If the sport has several editions, switch between them in the quarter-grouped picker.
 4. Find all-time records and unique achievements on the sport’s event page. **All events** takes you back to the dashboard tab you opened the edition from.
-5. Open the header account menu to view your name and employee ID, open **Trophy cabinet**, or sign out. The cabinet features one trophy and one medal, links to your registered editions, and offers a **Preview all six** gallery. The theme control switches between light and dark modes.
+5. Open the header account menu to view your name and employee ID, open **Trophy cabinet**, or sign out. The cabinet shows earned awards and records, links to participated editions, and offers a **Preview designs** gallery. The theme control switches between light and dark modes.
 
-The dashboard banner shuffles photos of marathon running, chess, HYROX, table tennis, and carrom. Use the pause control to hold the current photo. With reduced motion enabled, the banner stays on one photo.
+The dashboard features a live edition first, then the nearest open registration deadline, then the latest completed edition. Its link opens that edition. When a featured sport photo is unavailable, the banner shuffles photos of marathon running, chess, HYROX, table tennis, and carrom. Use the pause control to hold the current photo. With reduced motion enabled, the banner stays on one photo.
 
 | Dashboard tab | What appears |
 | --- | --- |
@@ -191,7 +191,7 @@ flowchart TD
 | --- | --- | --- |
 | All-time record | The administrator links an edition or uses manual entry for a historical performance. | Sport’s records section. |
 | Unique achievement | The administrator links a completed edition and an eligible athlete. | Sport’s records section. |
-| Trophy cabinet award | Loaded from seeded or stored profile awards. Includes the title, related event, date, placement, detail, and optional finish time. | Athlete’s profile and award detail dialog. |
+| Trophy cabinet award | Derived from published podium results or loaded from stored profile awards. Includes the title, related event, date, placement, detail, and optional finish time. | Athlete’s profile and award detail dialog. |
 
 The record form takes the sport, record type, edition or manual entry, holder, achievement date, record name, performance, and optional verification note. The date must be today or earlier. Linked entries offer athletes with a registration or final result in that edition. Manual entries offer current directory athletes, including retired athletes.
 
@@ -199,7 +199,7 @@ An all-time record is unique by sport and normalized record name. The form previ
 
 ### 3D trophy cabinet
 
-The featured shelf shows one trophy and one medal. It uses an earned award for each available type and labels the model as a **Design preview** when that slot has no earned award. **View all earned awards** is available when the featured shelf leaves out other awards. **Preview all six** opens the gold, silver, and bronze versions of both models.
+The open shelves display all earned awards and record certificates. **Preview designs** displays the six models separately.
 
 The shelf reveals the 3D models when they come into view and follows pointer movement across an award. Select an award to open its details and rotate it by dragging, swiping, or using the keyboard-accessible slider. With reduced motion enabled, the shelf uses still images. Devices without WebGL show the same compressed images in the cabinet and award details.
 
@@ -272,6 +272,32 @@ erDiagram
 | `activity/{editionId}` | Registered athlete IDs, withdrawn or disqualified entries, result rows, and match rows for one edition. |
 
 The codec converts compact Firestore rows into typed objects and back. Registration activity is partitioned by edition. The backend checks the serialized size of compact documents before writing them. The sample JSON shows the concrete wire format. [Firebase sample data](docs/firebase-data.example.json)
+
+### Low-level design · following a finish into the cabinet
+
+React Router selects the page. Pages read typed objects through AppDataContext and render with Material UI and CSS. In demo mode the provider seeds objects in TypeScript and persists domain state as browser JSON. In Firebase mode the backend reads and writes Firestore documents and the codec translates compact keys and positional arrays.
+
+| JSON file | Role |
+| --- | --- |
+| `src/data/events.json`, `src/data/people.json` | Static samples. The dashboard gets editions and people from the provider. |
+| `docs/firebase-data.example.json` | Reference example of the Firestore document layout. |
+| `firebase.json`, `firestore.indexes.json` | Firebase configuration, emulator settings and database index definitions. |
+| `vercel.json` | Hosting configuration for client-side routes. |
+| `package.json`, `package-lock.json` | Build commands, dependencies and resolved versions. |
+
+Example activity document for a completed marathon edition:
+
+```json
+{
+  "r": { "u-4": "2026-10-01" },
+  "s": { "result-4": ["u-4", "FINISH", 2, "00:24:18", "Finish time", true, "2026-10-10"] }
+}
+```
+
+1. The document ID in `activity/{editionId}` identifies the edition in `core/events.e`. The edition's `k` identifies the sport. The key in `r` identifies a registered person in `core/directory.u`.
+2. A row in `s` encodes athlete ID, stage, rank, score, label, final flag, update date and optional notes, in order. The codec expands this row to a final second-place result. Optional `m` entries hold knockout matches and `x` holds withdrawals and disqualifications.
+3. The profile joins finalized results to completed editions by edition ID. Marathon and HYROX finishers earn medals. Chess and carrom podium finishers earn trophies. Rank 1 is gold, 2 silver and 3 bronze. Admins can record a **Third place** match for knockout bronze. Historical semifinal entries explicitly ranked third also qualify.
+4. The cabinet renders one podium award per athlete and edition alongside stored special awards and record certificates. Here, athlete `u-4` sees a silver marathon medal with a finish time of 00:24:18. Existing completed editions use the same calculation on load, so no award backfill is needed.
 
 ## Authentication and authorization
 

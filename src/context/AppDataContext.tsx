@@ -347,8 +347,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         const opponent = d.users.find(u => u.id === match.opponentId);
         if (!winner || !opponent) return d;
         const resultRows: CompetitionResult[] = [
-          { id: `${existing?.id ?? id}-winner`, userId: winner.id, rank: 1, score: `${match.winnerScore}–${match.opponentScore}`, detail: `Won against ${opponent.firstName} ${opponent.lastName}.` },
-          { id: `${existing?.id ?? id}-runner-up`, userId: opponent.id, rank: 2, score: `${match.opponentScore}–${match.winnerScore}`, detail: `Lost to ${winner.firstName} ${winner.lastName}.` },
+          { id: `${existing?.id ?? id}-winner`, userId: winner.id, rank: stage === 'THIRD PLACE' ? 3 : 1, score: `${match.winnerScore}–${match.opponentScore}`, detail: `Won against ${opponent.firstName} ${opponent.lastName}.` },
+          { id: `${existing?.id ?? id}-runner-up`, userId: opponent.id, rank: stage === 'THIRD PLACE' ? 4 : 2, score: `${match.opponentScore}–${match.winnerScore}`, detail: `Lost to ${winner.firstName} ${winner.lastName}.` },
         ].map(row => ({ ...row, competitionId: event.id, stage, scoreLabel: getCategory(d, event)!.scoreLabel, status: 'PENDING', updatedAt }));
         return {
           ...d, matches: [...d.matches.filter(m => m.id !== existing?.id), { ...match, id: existing?.id ?? id }],

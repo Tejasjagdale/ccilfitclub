@@ -1,5 +1,7 @@
+import { MenuItem, Select } from '@mui/material';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
+import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import RegisteredEvent from '../components/RegisteredEvent';
 import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
@@ -47,6 +49,10 @@ export default function EventDetailPage() {
   const allTime = recordList.filter(record => record.recordType === 'ALL_TIME');
   const achievements = recordList.filter(record => record.recordType === 'UNIQUE');
   const standingsTitle = edition?.status === 'LIVE' ? 'Live standings' : edition?.status === 'COMPLETED' ? 'Final standings' : 'Standings';
+  const showStandings = edition?.status === 'LIVE' || edition?.status === 'COMPLETED';
+  const showParticipants = !!edition && edition.status !== 'COMPLETED';
+  const resultsPanelTitle = edition?.status === 'COMPLETED' ? standingsTitle
+    : edition?.status === 'LIVE' ? 'Live standings & participants' : edition ? 'Participants' : 'Event results';
   const currentScoreLabel = standings[0]?.scoreLabel ?? category.scoreLabel;
 
   function recordRow(record: EventRecord) {
@@ -83,19 +89,33 @@ export default function EventDetailPage() {
     </section>
 
     <div className="ath-detail-grid">
-      <section className="ath-panel ath-standings" aria-labelledby="ath-standings-title">
+      <section className="ath-panel ath-standings" aria-labelledby="ath-results-title">
         <div className="ath-panel-heading">
-          <span className="ath-section-icon ath-icon-live"><SportsScoreRounded /></span>
-          <div><h2 id="ath-standings-title">{standingsTitle}</h2>{stage && <p>{roundLabel(stage)}</p>}</div>
+          <span className={`ath-section-icon ${showStandings ? 'ath-icon-live' : 'ath-icon-registration'}`}>
+            {showStandings ? <SportsScoreRounded /> : <GroupsOutlined />}
+          </span>
+          <div><h2 id="ath-results-title">{resultsPanelTitle}</h2>{showStandings && stage && <p>{roundLabel(stage)}</p>}</div>
+          {showParticipants && <span className="ath-section-count">{participants.length}</span>}
           {edition && editions.length > 1 && <label className="ath-edition-select">
             <span>Event edition</span>
-            <select value={edition.id} onChange={e => setParams({ competition: e.target.value }, { preventScrollReset: true, state })}>
-              {editions.map(item =>
-                <option key={item.id} value={item.id}>{item.name} · {formatEventDate(editionDate(item))}</option>)}
-            </select>
+            <Select
+              aria-label="Event edition"
+              className="ath-edition-select-input"
+              value={edition.id}
+              onChange={e => setParams({ competition: e.target.value }, { preventScrollReset: true, state })}
+              IconComponent={ExpandMoreRounded}
+              MenuProps={{ PaperProps: { className: 'ath-edition-menu' } }}
+            >
+              {editions.map(item => <MenuItem key={item.id} value={item.id}>
+                <span className="ath-edition-option">
+                  <span>{item.name}</span>
+                  <small>{formatEventDate(editionDate(item))}</small>
+                </span>
+              </MenuItem>)}
+            </Select>
           </label>}
         </div>
-        {standings.length > 0 && <table className="ath-standings-table">
+        {showStandings && standings.length > 0 && <table className="ath-standings-table">
           <thead><tr><th scope="col">Rank</th><th scope="col">Athlete</th><th scope="col">{currentScoreLabel}</th></tr></thead>
           <tbody>{standings.map(result => <tr key={result.id} className={result.userId === currentUser?.id ? 'ath-own-result' : ''}>
             <td><span className={`ath-rank${result.rank === 1 ? ' ath-rank-first' : ''}`}>{result.rank}</span></td>
@@ -103,7 +123,7 @@ export default function EventDetailPage() {
             <td><b>{result.score}</b></td>
           </tr>)}</tbody>
         </table>}
-        {editionMatches.length > 0 && <div className="ath-matches">
+        {showStandings && editionMatches.length > 0 && <div className="ath-matches">
           <h3>Match results</h3>
           <ul>{editionMatches.map(match => <li key={match.id}>
             <div><strong><Link className="ath-athlete-link" to={athleteProfileLink(people.get(match.winnerId))}>{personName(match.winnerId)}</Link> defeated <Link className="ath-athlete-link" to={athleteProfileLink(people.get(match.opponentId))}>{personName(match.opponentId)}</Link></strong>
@@ -111,9 +131,17 @@ export default function EventDetailPage() {
             <b>{match.winnerScore}–{match.opponentScore}</b>
           </li>)}</ul>
         </div>}
-        {standings.length === 0 && editionMatches.length === 0 && <div className="ath-empty ath-empty-standings">
+        {(!edition || (showStandings && standings.length === 0 && editionMatches.length === 0)) && <div className="ath-empty ath-empty-standings">
           <SportsScoreRounded /><strong>{edition ? 'No scores published yet' : 'No event editions yet'}</strong>
           <p>{edition ? 'Results will appear here once they are recorded.' : 'Standings will appear when a competition has results.'}</p>
+        </div>}
+        {showParticipants && <div className="ath-participants ath-participants--combined">
+          {showStandings && <div className="ath-participants-heading">
+            <span><GroupsOutlined />Participants</span><b>{participants.length}</b>
+          </div>}
+          {participants.length > 0
+            ? <ul>{participants.map(id => <li key={id}><Link className="ath-athlete-link" to={athleteProfileLink(people.get(id))}>{personName(id)}</Link>{id === currentUser?.id && <span> (you)</span>}</li>)}</ul>
+            : <p className="ath-empty">No participants have registered yet.</p>}
         </div>}
       </section>
       <section id="records" className="ath-panel ath-records" aria-labelledby="ath-records-title">
@@ -129,11 +157,5 @@ export default function EventDetailPage() {
       </section>
     </div>
 
-    {edition && participants.length > 0 && <section className="ath-panel ath-participants" aria-labelledby="ath-participants-title">
-      <div className="ath-panel-heading"><span className="ath-section-icon ath-icon-registration"><GroupsOutlined /></span>
-        <h2 id="ath-participants-title">Participants</h2><span className="ath-section-count">{participants.length}</span>
-      </div>
-      <ul>{participants.map(id => <li key={id}><Link className="ath-athlete-link" to={athleteProfileLink(people.get(id))}>{personName(id)}</Link>{id === currentUser?.id && <span> (you)</span>}</li>)}</ul>
-    </section>}
   </>;
 }

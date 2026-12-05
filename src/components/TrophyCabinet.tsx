@@ -66,7 +66,7 @@ const examples: CabinetItem[] = kinds.flatMap(kind => metals.map(metal => ({ mod
 const posters = import.meta.glob<string>('../assets/awards/*.webp', { eager: true, query: '?url', import: 'default' });
 
 function modelFor(award: CabinetAward): AwardModel {
-  const kind = award.type === 'run' ? 'medal' : 'trophy';
+  const kind = (award.type === 'run' || award.type === 'hyrox') ? 'medal' : 'trophy';
   const placement = award.placement.toLowerCase();
   const metal = /\b(2nd|second|silver)\b/.test(placement) ? 'silver'
     : /\b(3rd|third|bronze)\b/.test(placement) ? 'bronze' : 'gold';
@@ -157,7 +157,7 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
         </button>
       </header>
       <div className="wood-case">
-        <div className="wood-case__glass">
+        <div className="wood-case__interior">
           {(items.length || (!preview && records.length)) ? <ul className="trophy-display__grid">
             {!preview && records.length > 0 && <li className="record-shelf">
               {records.map(record => <RecordPlate key={record.id} record={record} holder={holder} />)}
@@ -169,7 +169,6 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
               }} />
             </li>)}
           </ul> : <div className="wood-case__empty"><strong>Awaiting the first award</strong><span>Earned trophies and medals appear here.</span></div>}
-          <div className="wood-case__rail" aria-hidden="true" />
         </div>
       </div>
     </section>

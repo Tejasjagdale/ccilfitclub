@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { eventLink } from '../data/athleteEvents';
+import type { Competition } from '../types/domain';
 import { useEffect, useState } from 'react';
 import { useMediaQuery } from '@mui/material';
 import PauseRounded from '@mui/icons-material/PauseRounded';
@@ -31,14 +34,17 @@ function shufflePhotos(last?: HeroPhoto) {
   return order;
 }
 
-export default function EventHero() {
+const sportPhotos: Record<string, string> = { MARATHON: marathon, HYROX: hyrox, CHESS: chess, CARROM: carrom, TABLE_TENNIS: tableTennis };
+
+export default function EventHero({ feature, caption, tab }: { feature?: Competition; caption: string; tab: string }) {
+  const featuredPhoto = feature && sportPhotos[feature.eventId];
   const [rotation, setRotation] = useState<Rotation>(() => ({ order: shufflePhotos(), index: 0, previous: null }));
   const [paused, setPaused] = useState(false);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const current = rotation.order[rotation.index];
 
   useEffect(() => {
-    if (paused || reducedMotion) return;
+    if (featuredPhoto || paused || reducedMotion) return;
     let active = true;
     let timer: number;
     const endOfCycle = rotation.index === rotation.order.length - 1;
@@ -66,9 +72,9 @@ export default function EventHero() {
 
     schedule();
     return () => { active = false; window.clearTimeout(timer); };
-  }, [rotation, current, paused, reducedMotion]);
+  }, [rotation, current, paused, reducedMotion, featuredPhoto]);
 
-  const layers = rotation.previous ? [rotation.previous, current] : [current];
+  const layers: HeroPhoto[] = featuredPhoto ? [{ src: featuredPhoto, focus: 'center' }] : rotation.previous ? [rotation.previous, current] : [current];
   const toggleLabel = paused ? 'Resume banner rotation' : 'Pause banner rotation';
 
   return <section className="ath-hero" aria-labelledby="ath-title">
@@ -78,10 +84,14 @@ export default function EventHero() {
         style={{ objectPosition: `right ${photo.focus}`, maxWidth: photo.maxWidth }} />)}
     </div>
     <div>
-      <h1 id="ath-title">Your events</h1>
-      <p>Find your next competition, follow live standings, and revisit past results.</p>
+      <span className="ath-hero__caption">{caption}</span>
+      <h1 id="ath-title">{feature?.name ?? 'Club events'}</h1>
+      <p>{feature ? [feature.venue, feature.quarter, feature.year].filter(Boolean).join(' · ') : 'Browse competitions and revisit club results.'}</p>
+      {feature && <Link className="ath-hero__link" to={eventLink(feature)} state={{ eventTab: tab }}>
+        {tab === 'live' ? 'Follow live standings' : tab === 'previous' ? 'View results' : 'Explore event'} <span aria-hidden="true">↗</span>
+      </Link>}
     </div>
-    {!reducedMotion && <button type="button" className="ath-hero__rotation" aria-label={toggleLabel} title={toggleLabel}
+    {!featuredPhoto && !reducedMotion && <button type="button" className="ath-hero__rotation" aria-label={toggleLabel} title={toggleLabel}
       onClick={() => setPaused(value => !value)}>
       {paused ? <PlayArrowRounded /> : <PauseRounded />}
     </button>}

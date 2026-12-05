@@ -7,10 +7,10 @@ type PersonRow = [first: string, last: string, status: 'A' | 'R' | 'X', departme
 type AwardRow = [event: string, title: string, date: string, type: CabinetAward['type'], placement: string, detail: string, finish?: string];
 type EventRow = {
   k: string; n: string; b: number; d: number; s: Competition['status']; c: number;
-  v?: string; i?: string; t?: string; z?: string; a?: string;
+  h?: string[]; v?: string; i?: string; t?: string; z?: string; a?: string;
 };
 type RecordRow = [sport: string, holder: string, edition: string | null, type: 'A' | 'U', metric: string, value: string, date: string, note?: string, verifier?: string];
-type ResultRow = [holder: string, stage: string, rank: number, score: string, label: string, final: boolean, updated: string, detail?: string];
+type ResultRow = [holder: string, stage: string, rank: number, score: string, label: string, final: boolean, updated: string, detail?: string, circuit?: string];
 type MatchRow = [stage: string, winner: string, opponent: string, winnerScore: number, opponentScore: number];
 
 export type DirectoryDoc = { u: Keyed<PersonRow>; a?: Keyed<Keyed<AwardRow>> };
@@ -77,7 +77,7 @@ export function decodeDirectory(doc: DirectoryDoc | undefined, employeeIds: Keye
 
 export function encodeEvents(data: AppData): EventsDoc {
   const e = keyed(data.competitions, event => event.id, (event): EventRow => ({
-    k: event.eventId, n: event.name,
+    k: event.eventId, n: event.name, ...(event.stations?.length && { h: event.stations }),
     b: midnight(event.registrationStart) || 0, d: (midnight(event.registrationDeadline) + day) || 0,
     s: event.status, c: event.capacity,
     ...(event.venue && { v: event.venue }), ...(event.description && { i: event.description }),
@@ -89,7 +89,7 @@ export function encodeEvents(data: AppData): EventsDoc {
 
 export function decodeEvents(doc: EventsDoc | undefined) {
   const competitions: Competition[] = Object.entries(doc?.e ?? {}).map(([id, event]) => ({
-    id, eventId: event.k, name: editionName(event.n),
+    id, ...(event.h && { stations: event.h }), eventId: event.k, name: editionName(event.n),
     registrationStart: dayFromTimestamp(event.b), registrationDeadline: dayFromTimestamp(event.d, -1),
     status: event.s, capacity: event.c, venue: event.v ?? '', description: event.i ?? '',
     startAt: event.t ?? '', endAt: event.z ?? '', createdBy: event.a ?? adminId,
@@ -120,7 +120,8 @@ export function encodeActivity(data: AppData, eventId: string): ActivityDoc {
     entry => entry.id, entry => [entry.userId, entry.status, entry.registeredAt] as [string, 'WITHDRAWN' | 'DISQUALIFIED', string]);
   const s = keyed(data.results.filter(entry => entry.competitionId === eventId), entry => entry.id, (entry): ResultRow => {
     const row: ResultRow = [entry.userId, entry.stage, entry.rank, entry.score, entry.scoreLabel, entry.status === 'FINAL', entry.updatedAt];
-    if (entry.detail) row.push(entry.detail);
+    if (entry.stationRanks) row.push(entry.detail, entry.stationRanks.join(','));
+    else if (entry.detail) row.push(entry.detail);
     return row;
   });
   const m = keyed(data.matches.filter(entry => entry.competitionId === eventId), entry => entry.id,
@@ -135,8 +136,8 @@ export function decodeActivity(competitionId: string, doc: ActivityDoc | undefin
   const withdrawn = Object.entries(doc?.x ?? {}).map(([id, [userId, status, registeredAt]]): Registration => ({
     id, competitionId, userId, status, registeredAt,
   }));
-  const results = Object.entries(doc?.s ?? {}).map(([id, [userId, stage, rank, score, scoreLabel, final, updatedAt, detail = '']]): CompetitionResult => ({
-    id, competitionId, userId, stage, rank, score, scoreLabel, status: final ? 'FINAL' : 'PENDING', updatedAt, detail,
+  const results = Object.entries(doc?.s ?? {}).map(([id, [userId, stage, rank, score, scoreLabel, final, updatedAt, detail = '', circuit]]): CompetitionResult => ({
+    id, competitionId, userId, stage, rank, score, scoreLabel, ...(circuit && { stationRanks: circuit.split(',').map(Number) }), status: final ? 'FINAL' : 'PENDING', updatedAt, detail,
   }));
   const matches = Object.entries(doc?.m ?? {}).map(([id, [stage, winnerId, opponentId, winnerScore, opponentScore]]) => ({
     id, competitionId, stage, winnerId, opponentId, winnerScore, opponentScore,

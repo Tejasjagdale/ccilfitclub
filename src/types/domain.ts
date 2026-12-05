@@ -13,6 +13,7 @@ export interface EventCategory {
   description: string; icon: string;
 }
 export interface Competition {
+  stations?: string[];
   id: string; eventId: string; name: string; venue: string;
   description: string; registrationStart: string; registrationDeadline: string; startAt: string;
   endAt: string; status: CompetitionStatus; capacity: number; createdBy: string;
@@ -21,6 +22,7 @@ export interface Registration {
   id: string; competitionId: string; userId: string; status: 'REGISTERED' | 'WITHDRAWN' | 'DISQUALIFIED'; registeredAt: string;
 }
 export interface CompetitionResult {
+  stationRanks?: number[];
   id: string; competitionId: string; userId: string; stage: string; rank: number;
   score: string; scoreLabel: string; detail: string; status: ResultStatus; updatedAt: string;
 }

@@ -384,3 +384,24 @@
 .ath-athlete-link:focus-visible { outline: 2px solid var(--ath-green); outline-offset: 2px; border-radius: 2px; }
 .ath-podium-names a { color: inherit; text-decoration: none; }
 .ath-podium-names a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+
+/* Previous event cards: show the podium as a vertical stack. */
+.ath-podium {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+.ath-podium-place,
+.ath-podium-place--1 {
+  flex: 0 0 auto;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 54px;
+  padding: 9px 12px;
+  text-align: left;
+}
+.ath-podium-names {
+  text-align: left;
+}

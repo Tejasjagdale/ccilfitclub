@@ -3,7 +3,7 @@
   --ath-muted: #4b5c50;
   --ath-bg: #f1f3ec;
   --ath-line: #d6ded3;
-  --ath-paper: #fff;
+  --ath-paper: #fafbf7;
   --ath-green: #244b34;
   --ath-lime: #d5ef7d;
   --ath-tab-track: #edf1e9;
@@ -21,7 +21,7 @@
 .ath-skip-link { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 9px 13px; background: #fff; color: var(--ath-green); transform: translateY(-150%); }
 .ath-skip-link:focus { transform: none; }
 
-.ath-header { position: sticky; z-index: 10; top: 0; background: #fcfdfa; border-bottom: 1px solid var(--ath-line); }
+.ath-header { position: sticky; z-index: 10; top: 0; background: #f8faf5; border-bottom: 1px solid var(--ath-line); }
 .ath-header-inner { width: min(100% - 76px, 1270px); min-height: 67px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
 .ath-brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; font-size: 23px; font-weight: 850; letter-spacing: -.075em; line-height: 1; }
 .ath-brand-mark { display: grid; place-items: center; width: 37px; height: 37px; color: var(--ath-lime); background: #1e3829; border-radius: 10px; }
@@ -603,21 +603,22 @@
   --ath-tab-count: #e8f0e2;
 }
 .ath-event-browser .ath-event-tabs.MuiTabs-root {
-  display: inline-flex;
-  width: fit-content;
-  max-width: calc(100% - 24px);
+  display: flex;
+  width: 100%;
+  max-width: none;
   min-height: 0;
-  margin: 10px 12px 6px;
-  padding: 4px;
-  border: 1px solid var(--ath-line);
-  border-radius: 12px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--ath-line);
+  border-radius: 0;
   background: var(--ath-tab-track);
 }
 .ath-event-tabs .MuiTabs-flexContainer { width: 100%; gap: 3px; }
 .ath-event-tabs .MuiTab-root {
-  flex: 0 0 auto;
+  flex: 1 1 0;
   min-width: 0;
-  min-height: 42px;
+  min-height: 48px;
   justify-content: flex-start;
   gap: 8px;
   padding: 7px 12px;
@@ -669,7 +670,7 @@
 @media (max-width: 600px) {
   .ath-event-browser .ath-event-tabs.MuiTabs-root {
     display: flex;
-    width: calc(100% - 24px);
+    width: 100%;
     max-width: none;
   }
   .ath-event-tabs .MuiTabs-flexContainer { width: 100%; }

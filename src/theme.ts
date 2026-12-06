@@ -7,7 +7,7 @@ export const theme = createTheme({
       palette: {
         primary: { main: '#1B272B', dark: '#111A1D', contrastText: '#FFFFFF' },
         secondary: { main: '#B2D560', dark: '#91B33E', contrastText: '#1B272B' },
-        background: { default: '#F3F5EF', paper: '#FFFFFF' },
+        background: { default: '#F1F3EC', paper: '#FAFBF7' },
         text: { primary: '#1B272B', secondary: '#66736D' },
         success: { main: '#648A35' },
         warning: { main: '#B9852C' },

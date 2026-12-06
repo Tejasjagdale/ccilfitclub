@@ -695,3 +695,8 @@
 .ath-guest-login { text-decoration: none; }
 .ath-header-nav { display: flex; gap: 3px; }
 @media (max-width: 600px) { .ath-header-nav a { padding: 7px 5px; font-size: 10px; gap: 3px; } .ath-header-nav a svg { font-size: 15px; } .ath-guest-login { font-size: 11px !important; padding: 5px 8px; } }
+
+/* Preserve podium metal distinction in dark standings. */
+:root[data-theme="dark"] .ath-rank.ath-rank-first { background: #56441f; color: #f7d77e; }
+:root[data-theme="dark"] .ath-rank.ath-rank-second { background: #39464e; color: #dce6ed; }
+:root[data-theme="dark"] .ath-rank.ath-rank-third { background: #563726; color: #f0b58d; }

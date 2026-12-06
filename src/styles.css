@@ -1081,3 +1081,15 @@ button.edition-row:hover {background:#f5f7f1}
   .home-event-row > .MuiBox-root:last-child { grid-column: 2 / -1; }
   .home-event-row > .MuiBox-root:last-child .MuiChip-root { margin-left: 0; }
 }
+
+/* Athlete directory cards follow the active color scheme on every viewport. */
+:root[data-theme="dark"] .ath-portal .athlete-table .athlete-row {
+  background: var(--pace-paper) !important;
+  border-color: var(--pace-line) !important;
+  color: var(--pace-ink) !important;
+}
+:root[data-theme="dark"] .ath-portal .athlete-table .athlete-row:hover { background: var(--pace-soft) !important; }
+:root[data-theme="dark"] .ath-portal .athlete-name-cell b { color: var(--pace-ink) !important; }
+:root[data-theme="dark"] .ath-portal .status-active { background: #2a4130 !important; color: #c1e3a9 !important; }
+:root[data-theme="dark"] .ath-portal .status-retired { background: var(--pace-inset) !important; color: var(--pace-muted) !important; }
+:root[data-theme="dark"] .ath-portal .athlete-avatar { background: #2a4130 !important; color: #c1e3a9 !important; }

@@ -413,13 +413,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       const saved = await setData(d => {
         error = recordError(d, record);
         if (error) return d;
-        const existing = d.records.find(entry => matchesAllTimeMetric(entry, record));
-        if (existing?.id !== replaceId) {
+        const current = replaceId ? d.records.find(entry => entry.id === replaceId) : undefined;
+        if (replaceId && !current) {
           error = 'This record changed while the form was open. Review the current record and try again.';
           return d;
         }
-        const other = d.records.filter(entry => !matchesAllTimeMetric(entry, record));
-        return { ...d, records: [...other, { ...record, id: existing?.id ?? crypto.randomUUID(), verifiedBy: admin.id }] };
+        const conflict = d.records.find(entry => entry.id !== replaceId && matchesAllTimeMetric(entry, record));
+        if (conflict) {
+          error = 'An all-time record with this sport and name already exists.';
+          return d;
+        }
+        const savedRecord: EventRecord = {
+          ...record, id: current?.id ?? crypto.randomUUID(), verifiedBy: current?.verifiedBy ?? admin.id,
+        };
+        return { ...d, records: [...d.records.filter(entry => entry.id !== current?.id), savedRecord] };
       }, { eventId: record.competitionId });
       return error ?? (saved ? undefined : 'The record could not be saved.');
     },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, InputAdornment, TextField } from '@mui/material';
 import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
+import EditOutlined from '@mui/icons-material/EditOutlined';
 import AddRounded from '@mui/icons-material/AddRounded';
 import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
 import SearchRounded from '@mui/icons-material/SearchRounded';
@@ -22,7 +23,8 @@ export default function RecordManagement({ notify }: { notify: (message: string)
   const { categories, competitions, records, users, deleteAllTimeRecord } = useAppData();
   const [type, setType] = useState<EventRecord['recordType']>('ALL_TIME');
   const [search, setSearch] = useState('');
-  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [recordToEdit, setRecordToEdit] = useState<EventRecord | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [selected, setSelected] = useState<{ record: EventRecord; holder: string } | null>(null);
   async function remove() {
@@ -55,7 +57,7 @@ export default function RecordManagement({ notify }: { notify: (message: string)
   return <>
     <div className="ops-page-title">
       <div><h1>Records</h1><p>Publish all-time records and unique achievements for athletes to see.</p></div>
-      <Button className="ops-primary ops-on-light" startIcon={<AddRounded />} onClick={() => setEditing(true)}>Add record</Button>
+      <Button className="ops-primary ops-on-light" startIcon={<AddRounded />} onClick={() => setAdding(true)}>Add record</Button>
     </div>
     <section className="ops-panel" aria-labelledby="ops-records-ledger">
       <div className="ops-panel-heading ops-events-heading">
@@ -71,7 +73,7 @@ export default function RecordManagement({ notify }: { notify: (message: string)
         <table className="ops-table ops-record-table" aria-label="Published records" role="table">
           <thead role="rowgroup"><tr role="row">
             <th scope="col" role="columnheader">Record</th><th scope="col" role="columnheader">Record holder</th><th scope="col" role="columnheader">Performance</th>
-            <th scope="col" role="columnheader">Date achieved</th><th scope="col" role="columnheader">Event edition</th>{type === 'ALL_TIME' && <th scope="col" role="columnheader" className="ops-record-actions">Actions</th>}
+            <th scope="col" role="columnheader">Date achieved</th><th scope="col" role="columnheader">Event edition</th><th scope="col" role="columnheader" className="ops-record-actions">Actions</th>
           </tr></thead>
           <tbody role="rowgroup">{rows.map(({ record, holder, employeeId, sport, edition }) => <tr key={record.id} role="row">
             <td role="cell" className="ops-record-identity"><div className="ops-event-link"><SportIcon sport={record.eventId} />
@@ -86,11 +88,14 @@ export default function RecordManagement({ notify }: { notify: (message: string)
               {edition ? <Link className="ops-record-edition-link" to={`/admin?event=${encodeURIComponent(edition.id)}`}>{edition.name}</Link>
                 : record.competitionId ? 'Edition unavailable' : <span className="ops-badge">Manual entry</span>}
             </td>
-            {type === 'ALL_TIME' && <td role="cell" className="ops-record-actions">
-              <button type="button" className="ops-icon-button ops-remove" title="Delete record"
+            <td role="cell" className="ops-record-actions">
+              <button type="button" className="ops-icon-button" title="Edit record"
+                aria-label={`Edit ${record.metric} held by ${holder}`} disabled={deleting !== null}
+                onClick={() => setRecordToEdit(record)}><EditOutlined /></button>
+              {type === 'ALL_TIME' && <button type="button" className="ops-icon-button ops-remove" title="Delete record"
                 aria-label={`Delete ${record.metric} held by ${holder}`} disabled={deleting !== null}
-                onClick={() => setSelected({ record, holder })}><DeleteOutlineRounded /></button>
-            </td>}
+                onClick={() => setSelected({ record, holder })}><DeleteOutlineRounded /></button>}
+            </td>
           </tr>)}</tbody>
         </table>
       </div> : <div className="ops-empty"><EmojiEventsOutlined /><strong>{query ? 'No matching records' : 'No records published yet'}</strong>
@@ -110,8 +115,9 @@ export default function RecordManagement({ notify }: { notify: (message: string)
         <Button className="ops-danger" disabled={!!deleting} onClick={remove}>{deleting ? 'Deleting…' : 'Delete record'}</Button>
       </DialogActions>
     </Dialog>
-    {editing && <RecordDialog initialType={type} onClose={() => setEditing(false)} onSaved={(nextType, replaced) => {
-      setType(nextType); setSearch(''); setEditing(false); notify(replaced ? 'Record replaced.' : 'Record published.');
+    {(adding || recordToEdit) && <RecordDialog initialType={type} initialRecord={recordToEdit ?? undefined} onClose={() => { setAdding(false); setRecordToEdit(null); }} onSaved={(nextType, replaced, edited) => {
+      setType(nextType); setSearch(''); setAdding(false); setRecordToEdit(null);
+      notify(edited ? 'Record updated.' : replaced ? 'Record replaced.' : 'Record published.');
     }} />}
   </>;
 }

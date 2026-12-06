@@ -1,6 +1,7 @@
 import { Tab, Tabs } from '@mui/material';
 import { Link, useSearchParams } from 'react-router-dom';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import MilitaryTechRounded from '@mui/icons-material/MilitaryTechRounded';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import RegisteredEvent from '../components/RegisteredEvent';
 
@@ -82,7 +83,7 @@ export default function HomePage() {
             const finishers = podium.filter(score => score.rank === rank);
             if (!finishers.length) return null;
             return <li key={rank} className={`ath-podium-place ath-podium-place--${rank}`}>
-              <span className={`ath-podium-rank ath-podium-rank--${rank}`} aria-label={`Place ${rank}`}>{rank}</span>
+              <span className={`ath-podium-rank ath-podium-rank--${rank}`} aria-label={`Place ${rank}`}><MilitaryTechRounded aria-hidden="true" /></span>
               <span className="ath-podium-names">
                 {finishers.map(score => { const person = people.get(score.userId); return <Link key={score.id} to={athleteProfileLink(person)} onClick={event => event.stopPropagation()}>{athleteName(person)}</Link>; })}
               </span>

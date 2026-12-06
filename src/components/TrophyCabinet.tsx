@@ -85,6 +85,11 @@ type CabinetItem = { model: AwardModel; award?: CabinetAward };
 const kinds: AwardKind[] = ['trophy', 'medal'];
 const metals: AwardMetal[] = ['gold', 'silver', 'bronze'];
 const examples: CabinetItem[] = kinds.flatMap(kind => metals.map(metal => ({ model: { kind, metal } })));
+const previewRecord: RecordCertificate = {
+  id: 'preview-record', eventId: 'HYROX', userId: 'preview-athlete', recordType: 'ALL_TIME',
+  metric: 'Fastest HYROX finish', value: '01:08:42', achievedAt: '2026-06-06',
+  note: 'Certificate design preview', verifiedBy: 'preview', sportName: 'HYROX',
+};
 const posters = import.meta.glob<string>('../assets/awards/*.webp', { eager: true, query: '?url', import: 'default' });
 
 function modelFor(award: CabinetAward): AwardModel {
@@ -166,8 +171,9 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
     <section className="trophy-display" aria-labelledby={headingId}>
       <header className="trophy-display__header">
         <div>
-          <h2 id={headingId}>{preview ? 'Award designs' : collectionName}</h2>
-          <span className="trophy-display__count">{preview ? '6 designs' : `${awards.length} awards · ${records.length} records`}</span>
+          {!preview && <span className="trophy-display__owner">{holder}</span>}
+          <h2 id={headingId}>{preview ? 'Award & certificate designs' : collectionName}</h2>
+          <span className="trophy-display__count">{preview ? '6 awards · 1 certificate' : `${awards.length} awards · ${records.length} records`}</span>
         </div>
         <button className="trophy-display__toggle" type="button" onClick={() => setPreview(!preview)}>
           <GridViewRounded aria-hidden="true" />
@@ -183,7 +189,7 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
                 setDetailsOpen(true);
               }} />
             </li>)}
-            {!preview && records.map(record => <li key={'record-' + record.id}>
+            {preview && <li key="record-certificate-preview"><RecordPlate record={previewRecord} holder="Athlete Name" /></li>}\n            {!preview && records.map(record => <li key={'record-' + record.id}>
               <RecordPlate record={record} holder={holder} />
             </li>)}
           </ul> : <div className="wood-case__empty"><strong>Awaiting the first award</strong><span>Earned trophies and medals appear here.</span></div>}

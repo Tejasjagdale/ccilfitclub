@@ -62,7 +62,7 @@ const records: EventRecord[] = [
   { id: 'rec-tt', eventId: 'TABLE_TENNIS', userId: 'u-4', competitionId: 'c-tt-q3', recordType: 'UNIQUE', metric: 'Clean-sheet final', value: '3–0', achievedAt: '2026-07-18', note: 'First recorded clean-sheet final in the office league.', verifiedBy: 'u-admin' },
 ];
 
-type UserDetails = Pick<AppUser, 'firstName' | 'lastName' | 'employeeId' | 'department' | 'team'>;
+type UserDetails = Pick<AppUser, 'firstName' | 'lastName' | 'employeeId'> & Partial<Pick<AppUser, 'department' | 'team'>>;
 type MatchInput = Omit<KnockoutMatch, 'id'>;
 type ResultInput = Pick<CompetitionResult, 'competitionId' | 'userId' | 'score' | 'detail'> & { rank?: number };
 type NextStatus = 'REGISTRATION_OPEN' | 'LIVE' | 'COMPLETED' | 'CANCELLED';
@@ -438,7 +438,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       if (!firstName || !lastName || !employeeId || employeeId.length > 32) return Promise.resolve(false);
       const user: AppUser = {
         firstName, lastName, employeeId, id: crypto.randomUUID(), status: 'ACTIVE',
-        role: 'ATHLETE', department: input.department.trim(), team: input.team.trim(), joinedOn: eventDay().slice(0, 4),
+        role: 'ATHLETE', department: (input.department ?? '').trim(), team: (input.team ?? '').trim(), joinedOn: eventDay().slice(0, 4),
       };
       return setData(d => !isAdminSession(d) || d.users.some(u => u.status !== 'REMOVED' && u.employeeId.trim().toUpperCase() === employeeId)
         ? d : { ...d, users: [...d.users, user] });
@@ -447,8 +447,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       const firstName = input.firstName.trim();
       const lastName = input.lastName.trim();
       const employeeId = input.employeeId.trim().toUpperCase();
-      const department = input.department.trim();
-      const team = input.team.trim();
+      const department = (input.department ?? '').trim();
+      const team = (input.team ?? '').trim();
       if (!firstName || !lastName || !employeeId || employeeId.length > 32 || department.length > 64 || team.length > 64) return Promise.resolve(false);
       return setData(d => {
         const user = d.users.find(entry => entry.id === id);

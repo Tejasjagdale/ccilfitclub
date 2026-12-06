@@ -136,6 +136,7 @@
   background: radial-gradient(ellipse at 55% 30%, #41473b, #202c26 70%, #16211c);
 }
 .trophy-display__header { margin-bottom: 20px; }
+.trophy-display__owner { display: block; margin-bottom: 4px; color: #d5c6a8; font-size: 12px; font-weight: 750; letter-spacing: .03em; }
 .trophy-display__header h2 { font: 600 clamp(22px, 3vw, 32px)/1.15 Georgia, serif; }
 .trophy-display__count { color: #d5c6a8; font-size: 13px; }
 .trophy-display__toggle { border: 1px solid #a09270; background: transparent; color: #f7e6bf; padding: 6px 10px; border-radius: 6px; }

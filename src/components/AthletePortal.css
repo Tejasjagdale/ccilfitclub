@@ -691,3 +691,7 @@
   .ath-event-tabs .ath-section-count { grid-area: 1 / 2; justify-self: start; margin: 0; padding-inline: 5px; }
   .ath-event-tabs .ath-event-tab-title { grid-area: 2 / 1 / 3 / 3; align-self: center; }
 }
+
+.ath-guest-login { text-decoration: none; }
+.ath-header-nav { display: flex; gap: 3px; }
+@media (max-width: 600px) { .ath-header-nav a { padding: 7px 5px; font-size: 10px; gap: 3px; } .ath-header-nav a svg { font-size: 15px; } .ath-guest-login { font-size: 11px !important; padding: 5px 8px; } }

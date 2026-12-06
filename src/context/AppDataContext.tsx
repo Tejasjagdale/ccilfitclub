@@ -166,6 +166,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState(eventDay);
   const [session, setSession] = useState<CloudSession | null>(null);
   const [loading, setLoading] = useState(firebaseEnabled);
+  const [restored, setRestored] = useState(!firebaseEnabled);
   const [connectionError, setConnectionError] = useState('');
   const [writeError, setWriteError] = useState('');
   const setData = useCallback(async (update: (previous: AppData) => AppData, scope?: WriteScope) => {
@@ -193,10 +194,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     loadFirebase().then(backend => backend.restoreSession()).then(saved => {
       if (!active) return;
       setSession(saved);
-      if (!saved) setLoading(false);
-    }).catch(error => { if (active) { setConnectionError(message(error)); setLoading(false); } });
+      setRestored(true);
+    }).catch(error => { if (active) { setConnectionError(message(error)); setLoading(false); setRestored(true); } });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!firebaseEnabled || !restored || session) return;
+    let active = true;
+    let stop: (() => void) | undefined;
+    loadFirebase().then(backend => {
+      if (active) stop = backend.observePublic(next => { if (active) { syncData(next); setLoading(false); } }, reason => { if (active) { setConnectionError(reason); setLoading(false); } });
+    }).catch(error => { if (active) { setConnectionError(message(error)); setLoading(false); } });
+    return () => { active = false; stop?.(); };
+  }, [restored, session]);
 
   useEffect(() => {
     if (!session) return;

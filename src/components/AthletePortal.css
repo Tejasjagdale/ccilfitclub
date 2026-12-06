@@ -559,3 +559,26 @@
 .participation .participation__result > span { color: var(--ath-muted); }
 .participation .participation__result b { color: var(--ath-ink); font-size: 15px; font-variant-numeric: tabular-nums; }
 .participation .participation__result .participation__rank { background: var(--ath-bg); color: var(--ath-green); padding: 3px 7px; border-radius: 6px; font-weight: 800; }
+
+
+/* Registration actions use the club’s lime and a muted event-red. */
+.ath-portal .ath-action:not(:disabled) {
+  border-color: #D7F47A;
+  color: #193322;
+  background: #D7F47A;
+}
+.ath-portal .ath-action:not(:disabled):hover {
+  border-color: #C8E96B;
+  color: #193322;
+  background: #C8E96B;
+}
+.ath-portal .ath-registration-controls .ath-unregister {
+  border: 1px solid #865451;
+  color: #D99A95;
+  background: #352526;
+}
+.ath-portal .ath-registration-controls .ath-unregister:not(:disabled):hover {
+  border-color: #A96A65;
+  color: #E6AAA5;
+  background: #412C2D;
+}

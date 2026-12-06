@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import TrophyCabinet from '../components/TrophyCabinet';
 import { SportIcon, sportStyle } from '../components/SportIcon';
 import { useAppData } from '../context/AppDataContext';

@@ -189,7 +189,7 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
                 setDetailsOpen(true);
               }} />
             </li>)}
-            {preview && <li key="record-certificate-preview"><RecordPlate record={previewRecord} holder="Athlete Name" /></li>}\n            {!preview && records.map(record => <li key={'record-' + record.id}>
+            {preview && <li key="record-certificate-preview"><RecordPlate record={previewRecord} holder="Athlete Name" /></li>}            {!preview && records.map(record => <li key={'record-' + record.id}>
               <RecordPlate record={record} holder={holder} />
             </li>)}
           </ul> : <div className="wood-case__empty"><strong>Awaiting the first award</strong><span>Earned trophies and medals appear here.</span></div>}

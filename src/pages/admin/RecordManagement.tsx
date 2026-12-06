@@ -88,14 +88,14 @@ export default function RecordManagement({ notify }: { notify: (message: string)
               {edition ? <Link className="ops-record-edition-link" to={`/admin?event=${encodeURIComponent(edition.id)}`}>{edition.name}</Link>
                 : record.competitionId ? 'Edition unavailable' : <span className="ops-badge">Manual entry</span>}
             </td>
-            {<td role="cell" className="ops-record-actions">
+            <td role="cell" className="ops-record-actions">
               <button type="button" className="ops-icon-button" title="Edit record"
                 aria-label={`Edit ${record.metric} held by ${holder}`} disabled={deleting !== null}
                 onClick={() => setRecordToEdit(record)}><EditOutlined /></button>
               {type === 'ALL_TIME' && <button type="button" className="ops-icon-button ops-remove" title="Delete record"
                 aria-label={`Delete ${record.metric} held by ${holder}`} disabled={deleting !== null}
                 onClick={() => setSelected({ record, holder })}><DeleteOutlineRounded /></button>}
-            </td>}
+            </td>
           </tr>)}</tbody>
         </table>
       </div> : <div className="ops-empty"><EmojiEventsOutlined /><strong>{query ? 'No matching records' : 'No records published yet'}</strong>

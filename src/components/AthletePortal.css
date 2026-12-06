@@ -195,6 +195,9 @@
 .ath-own-result { background: #f4f8ef; }
 .ath-rank { display: inline-grid; place-items: center; min-width: 27px; height: 26px; padding-inline: 3px; border-radius: 6px; background: #edf1eb; color: #4e6455; font-size: 12px; font-weight: 850; }
 .ath-rank-first { color: #705718; background: #f8eaca; }
+.ath-rank-second { color: #52616a; background: #e5e9e9; }
+.ath-rank-third { color: #81502f; background: #efd7c4; }
+.ath-rank svg { width: 18px; height: 18px; }
 .ath-you { margin-left: 6px; padding: 2px 5px; border-radius: 5px; color: #3c633b; background: #e5efdc; font-size: 10px; font-weight: 800; }
 .ath-empty-standings { display: grid; gap: 4px; justify-items: center; text-align: center; padding-block: 27px; }
 .ath-empty-standings > svg { margin-bottom: 4px; color: #51725b; font-size: 25px; }

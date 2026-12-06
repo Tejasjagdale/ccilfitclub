@@ -9,6 +9,7 @@ import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
 import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import PlaceOutlined from '@mui/icons-material/PlaceOutlined';
 import SportsScoreRounded from '@mui/icons-material/SportsScoreRounded';
+import MilitaryTechRounded from '@mui/icons-material/MilitaryTechRounded';
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import { SportIcon, sportStyle } from '../components/SportIcon';
 import { useAppData } from '../context/AppDataContext';
@@ -121,7 +122,9 @@ export default function EventDetailPage() {
         {showStandings && standings.length > 0 && <table className="ath-standings-table">
           <thead><tr><th scope="col">Rank</th><th scope="col">Athlete</th><th scope="col">{currentScoreLabel}</th></tr></thead>
           <tbody>{standings.map(result => <tr key={result.id} className={result.userId === currentUser?.id ? 'ath-own-result' : ''}>
-            <td><span className={`ath-rank${result.rank === 1 ? ' ath-rank-first' : ''}`}>{result.rank}</span></td>
+            <td><span className={`ath-rank${result.rank === 1 ? ' ath-rank-first' : result.rank === 2 ? ' ath-rank-second' : result.rank === 3 ? ' ath-rank-third' : ''}`} aria-label={`Place ${result.rank}`}>
+              {result.rank <= 3 ? <MilitaryTechRounded aria-hidden="true" /> : result.rank}
+            </span></td>
             <td><Link className="ath-athlete-link" to={athleteProfileLink(people.get(result.userId))}><strong>{personName(result.userId)}</strong></Link>{result.userId === currentUser?.id && <span className="ath-you">You</span>}{result.detail && <small>{result.detail}</small>}</td>
             <td><b>{result.score}</b></td>
           </tr>)}</tbody>

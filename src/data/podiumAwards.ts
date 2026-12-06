@@ -16,6 +16,7 @@ export function podiumAwards(userId: string, competitions: Competition[], result
     const finish = finishes.filter(row => {
       if (row.competitionId !== event.id) return false;
       const stage = row.stage.trim().toUpperCase();
+      if (event.stations?.length) return stage === 'OVERALL';
       if (timed) return stage === 'FINISH' || stage === 'FINAL';
       return stage === 'FINAL' || (row.rank === 3 && ['THIRD PLACE', 'SEMI FINAL'].includes(stage));
     }).sort((a, b) => a.rank - b.rank)[0];

@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router-dom';
-import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import TrophyCabinet from '../components/TrophyCabinet';
 import { SportIcon, sportStyle } from '../components/SportIcon';
 import { useAppData } from '../context/AppDataContext';
@@ -31,10 +30,6 @@ export default function AthleteProfilePage() {
   }).sort((a, b) => (b.event.startAt || b.result?.updatedAt || '').localeCompare(a.event.startAt || a.result?.updatedAt || ''));
 
   return <div className="ath-profile">
-    <header className="cabinet-intro">
-      <div><p>{athleteName(person)}</p><h1 className="ath-page-title">Trophy cabinet</h1></div>
-      <Link to="/events">Explore events <ArrowForwardRounded /></Link>
-    </header>
     <TrophyCabinet key={person.id} awards={awards} records={heldRecords} holder={athleteName(person)} collectionName="Award collection" />
     <section className="participation" aria-labelledby="participation-heading">
       <h2 id="participation-heading">Participated events <span>{events.length}</span></h2>

@@ -310,3 +310,7 @@
 
 .ops-athlete-link { color: inherit; text-decoration: none; }
 .ops-athlete-link:hover { color: var(--ops-green); text-decoration: underline; text-underline-offset: 3px; }
+
+
+.ops-user-actions { display: flex; justify-content: flex-end; align-items: center; gap: 3px; }
+.ops-user-actions .ops-edit:hover { color: #285c3c !important; background: #edf3e8; }

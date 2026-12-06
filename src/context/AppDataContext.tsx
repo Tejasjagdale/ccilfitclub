@@ -62,7 +62,7 @@ const records: EventRecord[] = [
   { id: 'rec-tt', eventId: 'TABLE_TENNIS', userId: 'u-4', competitionId: 'c-tt-q3', recordType: 'UNIQUE', metric: 'Clean-sheet final', value: '3–0', achievedAt: '2026-07-18', note: 'First recorded clean-sheet final in the office league.', verifiedBy: 'u-admin' },
 ];
 
-type UserDetails = Pick<AppUser, 'firstName' | 'lastName' | 'employeeId'>;
+type UserDetails = Pick<AppUser, 'firstName' | 'lastName' | 'employeeId' | 'department' | 'team'>;
 type MatchInput = Omit<KnockoutMatch, 'id'>;
 type ResultInput = Pick<CompetitionResult, 'competitionId' | 'userId' | 'score' | 'detail'> & { rank?: number };
 type NextStatus = 'REGISTRATION_OPEN' | 'LIVE' | 'COMPLETED' | 'CANCELLED';
@@ -88,6 +88,7 @@ interface AppContextValue extends AppData {
   deleteAllTimeRecord: (record: EventRecord) => Promise<boolean>;
   saveRecord: (record: RecordEntry, replaceId?: string) => Promise<string | undefined>;
   addUser: (user: UserDetails) => Promise<boolean>;
+  updateUser: (id: string, user: UserDetails) => Promise<boolean>;
   removeUser: (id: string) => Promise<boolean>;
   updateEvent: (id: string, name: string, deadline?: string) => Promise<boolean>;
 }
@@ -437,10 +438,24 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       if (!firstName || !lastName || !employeeId || employeeId.length > 32) return Promise.resolve(false);
       const user: AppUser = {
         firstName, lastName, employeeId, id: crypto.randomUUID(), status: 'ACTIVE',
-        role: 'ATHLETE', department: '', team: '', joinedOn: eventDay().slice(0, 4),
+        role: 'ATHLETE', department: input.department.trim(), team: input.team.trim(), joinedOn: eventDay().slice(0, 4),
       };
       return setData(d => !isAdminSession(d) || d.users.some(u => u.status !== 'REMOVED' && u.employeeId.trim().toUpperCase() === employeeId)
         ? d : { ...d, users: [...d.users, user] });
+    },
+    updateUser: (id, input) => {
+      const firstName = input.firstName.trim();
+      const lastName = input.lastName.trim();
+      const employeeId = input.employeeId.trim().toUpperCase();
+      const department = input.department.trim();
+      const team = input.team.trim();
+      if (!firstName || !lastName || !employeeId || employeeId.length > 32 || department.length > 64 || team.length > 64) return Promise.resolve(false);
+      return setData(d => {
+        const user = d.users.find(entry => entry.id === id);
+        const duplicate = d.users.some(entry => entry.id !== id && entry.status !== 'REMOVED' && entry.employeeId.trim().toUpperCase() === employeeId);
+        if (!isAdminSession(d) || user?.role !== 'ATHLETE' || user.status === 'REMOVED' || duplicate) return d;
+        return { ...d, users: d.users.map(entry => entry.id === id ? { ...entry, firstName, lastName, employeeId, department, team } : entry) };
+      });
     },
     removeUser: id => setData(d => {
       const user = d.users.find(u => u.id === id);

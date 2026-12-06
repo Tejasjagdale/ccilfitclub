@@ -1093,3 +1093,17 @@ button.edition-row:hover {background:#f5f7f1}
 :root[data-theme="dark"] .ath-portal .status-active { background: #2a4130 !important; color: #c1e3a9 !important; }
 :root[data-theme="dark"] .ath-portal .status-retired { background: var(--pace-inset) !important; color: var(--pace-muted) !important; }
 :root[data-theme="dark"] .ath-portal .athlete-avatar { background: #2a4130 !important; color: #c1e3a9 !important; }
+
+/* Compact medal tally in the trophy directory. */
+.ath-portal .athlete-table-head, .ath-portal .athlete-table .athlete-row { grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr) auto; }
+.athlete-title-counts { display: flex; align-items: center; gap: 14px; }
+.athlete-medal-count { display: inline-flex; align-items: center; gap: 5px; min-width: 44px; color: var(--pace-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+.athlete-medal-count img { width: 32px; height: 38px; object-fit: contain; }
+@media (max-width: 700px) {
+ .ath-portal .athlete-table .athlete-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+ .athlete-title-counts { grid-column: 1; grid-row: 2; gap: 8px; padding-left: 0; }
+ .athlete-medal-count { min-width: 34px; font-size: 12px; gap: 2px; }
+ .athlete-medal-count img { width: 25px; height: 29px; }
+ .ath-portal .athlete-table .view-profile { grid-column: 2; grid-row: 2; }
+ .ath-portal .athlete-table .athlete-name-cell { grid-column: 1 / -1; }
+}

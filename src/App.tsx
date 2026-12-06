@@ -13,9 +13,7 @@ const AthleteProfilePage = lazy(() => import('./pages/AthleteProfilePage'));
 
 function RequireAthlete() {
   const { currentUser } = useAppData();
-  const location = useLocation();
-  if (!currentUser) return <Navigate to="/signin" replace state={{ from: location.pathname }} />;
-  if (currentUser.role === 'ADMIN') return <Navigate to="/admin" replace />;
+  if (currentUser?.role === 'ADMIN') return <Navigate to="/admin" replace />;
   return <AthletePortal />;
 }
 
@@ -32,18 +30,19 @@ function GuestOnly({ children }: { children: ReactNode }) {
 }
 
 function AppRoutes() {
-  const { loading } = useAppData();
+  const { loading, currentUser } = useAppData();
   const { search } = useLocation();
   if (loading) return <PaceLoader label="Loading OFF·PACE" />;
   return <Routes>
     <Route path="/signin" element={<GuestOnly><SignInPage /></GuestOnly>} />
     <Route element={<RequireAthlete />}>
-      <Route path="/" element={<Navigate to={new URLSearchParams(search).has('tab') ? `/events${search}` : '/me'} replace />} />
+      <Route path="/" element={<Navigate to={!currentUser || new URLSearchParams(search).has('tab') ? `/events${search}` : '/me'} replace />} />
       <Route path="/events" element={<HomePage />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
       <Route path="/athletes" element={<AthletesPage />} />
       <Route path="/athletes/:employeeId" element={<Suspense fallback={<PaceLoader label="Loading trophy cabinet" size="section" />}><AthleteProfilePage /></Suspense>} />
-      <Route path="/me" element={<Suspense fallback={<PaceLoader label="Loading trophy cabinet" size="section" />}><AthleteProfilePage /></Suspense>} />
+      <Route path="/trophy-cabinet" element={<AthletesPage />} />
+      <Route path="/me" element={!currentUser ? <Navigate to="/trophy-cabinet" replace /> : <Suspense fallback={<PaceLoader label="Loading trophy cabinet" size="section" />}><AthleteProfilePage /></Suspense>} />
     </Route>
     <Route path="/admin" element={<RequireAdmin><Suspense fallback={<PaceLoader label="Loading admin workspace" />}><AdminPage /></Suspense></RequireAdmin>} />
     <Route path="/register" element={<Navigate to="/signin" replace />} />

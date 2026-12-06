@@ -24,9 +24,8 @@ export default function AthletePortal() {
     else window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, editionSearch, hash]);
 
-  if (!currentUser) return null;
-  const { firstName, lastName, employeeId } = currentUser;
-  const initials = firstName[0] + lastName[0];
+  const { firstName = '', lastName = '', employeeId = '' } = currentUser ?? {};
+  const initials = firstName.slice(0, 1) + lastName.slice(0, 1);
 
   return <div className="ath-portal">
     <a className="ath-skip-link" href="#ath-main">Skip to content</a>
@@ -37,16 +36,17 @@ export default function AthletePortal() {
         </Link>
         <nav className="ath-header-nav" aria-label="Athlete portal">
           <Link to="/events" aria-current={onEvents ? 'page' : undefined}><CalendarMonthOutlined />Events</Link>
+          <Link to="/trophy-cabinet" aria-current={pathname === '/trophy-cabinet' || pathname.startsWith('/athletes') ? 'page' : undefined}><EmojiEventsOutlined />Trophy cabinets</Link>
         </nav>
         <div className="ath-header-actions">
           <ThemeToggle />
-          <button id="ath-account-button" className="ath-account-button" type="button" aria-label="Account menu"
+          {currentUser ? <button id="ath-account-button" className="ath-account-button" type="button" aria-label="Account menu"
             aria-haspopup="menu" aria-controls={anchor ? 'ath-account-menu' : undefined} aria-expanded={Boolean(anchor)}
             onClick={e => setAnchor(e.currentTarget)}>
             <span className="ath-avatar" aria-hidden="true">{initials}</span><ExpandMoreRounded className="ath-account-chevron" />
-          </button>
+          </button> : <Link className="ath-action ath-guest-login" to="/signin">Sign in</Link>}
         </div>
-        <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}
+        {currentUser && <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           PaperProps={{ className: 'ath-account-menu' }} MenuListProps={{ id: 'ath-account-menu', 'aria-labelledby': 'ath-account-button' }}>
           <li className="ath-account-details" role="presentation">
@@ -54,8 +54,8 @@ export default function AthletePortal() {
           </li>
           <Divider component="li" />
           <MenuItem component={Link} to="/me" onClick={() => setAnchor(null)}><EmojiEventsOutlined />Trophy cabinet</MenuItem>
-          <MenuItem onClick={async () => { setAnchor(null); await signOut(); navigate('/signin', { replace: true }); }}><LogoutRounded />Sign out</MenuItem>
-        </Menu>
+          <MenuItem onClick={async () => { setAnchor(null); await signOut(); navigate('/events', { replace: true }); }}><LogoutRounded />Sign out</MenuItem>
+        </Menu>}
       </div>
     </header>
     <main className="ath-main" id="ath-main" tabIndex={-1}><Outlet /></main>

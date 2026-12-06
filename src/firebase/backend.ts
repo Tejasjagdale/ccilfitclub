@@ -27,6 +27,7 @@ const employeeIdsRef = doc(db, 'core', 'employeeIds');
 const eventsRef = doc(db, 'core', 'events');
 const recordsRef = doc(db, 'core', 'records');
 const adminRef = doc(db, 'settings', 'admin');
+const publicRef = doc(db, 'public', 'showcase');
 const activityRef = (id: string) => doc(db, 'activity', id);
 const employeeRef = (key: string) => doc(db, 'employeeKeys', key);
 const accessRef = (uid: string) => doc(db, 'access', uid);
@@ -83,6 +84,43 @@ export async function endSession(session: CloudSession | null) {
   await deleteDoc(accessRef(session.uid));
 }
 
+export function observePublic(receive: (data: AppData) => void, fail: (message: string) => void) {
+  return onSnapshot(publicRef, snapshot => {
+    const p = snapshot.data();
+    if (!p) { receive(emptyAppData()); return; }
+    const people = decodeDirectory(p.directory as DirectoryDoc);
+    const events = decodeEvents(p.events as EventsDoc);
+    const data: AppData = { ...emptyAppData(), ...people, ...events, records: decodeRecords(p.records as RecordsDoc), currentUserId: null };
+    for (const [id, activity] of Object.entries(p.activity ?? {})) {
+      const rows = decodeActivity(id, activity as ActivityDoc);
+      data.registrations.push(...rows.registrations);
+      data.results.push(...rows.results);
+      data.matches.push(...rows.matches);
+    }
+    receive(data);
+  }, () => fail('Public event data is temporarily unavailable.'));
+}
+
+function publicShowcase(data: AppData) {
+  const users = data.users.filter(u => u.role === 'ATHLETE' && u.status !== 'REMOVED').map(u => ({
+    ...u, employeeId: '', department: '', team: '', joinedOn: '',
+  }));
+  const people = new Set(users.map(u => u.id));
+  const competitions = data.competitions.filter(e => ['REGISTRATION_OPEN', 'UPCOMING', 'LIVE', 'COMPLETED'].includes(e.status));
+  const events = new Set(competitions.map(e => e.id));
+  const safe = {
+    ...data, users, competitions,
+    awards: Object.fromEntries(Object.entries(data.awards).filter(([id]) => people.has(id))),
+    records: data.records.filter(r => people.has(r.userId) && (!r.competitionId || events.has(r.competitionId))),
+    registrations: data.registrations.filter(r => events.has(r.competitionId) && people.has(r.userId) && r.status === 'REGISTERED'),
+    results: data.results.filter(r => events.has(r.competitionId) && people.has(r.userId) && r.status === 'FINAL'),
+    matches: data.matches.filter(m => events.has(m.competitionId) && people.has(m.winnerId) && people.has(m.opponentId)),
+    currentUserId: null,
+  };
+  return { directory: encodeDirectory(safe), events: encodeEvents(safe), records: encodeRecords(safe),
+    activity: Object.fromEntries(competitions.map(e => [e.id, encodeActivity(safe, e.id)])) };
+}
+
 export function observeSession(session: CloudSession, receive: (data: AppData) => void, fail: (message: string) => void) {
   let directory: DirectoryDoc | undefined;
   let events: EventsDoc | undefined;
@@ -91,6 +129,7 @@ export function observeSession(session: CloudSession, receive: (data: AppData) =
   let activities: [string, ActivityDoc][] = [];
   const ready = new Set<string>();
   const expected = 6;
+  let lastShowcase = '';
 
   function emit() {
     if (ready.size !== expected) return;
@@ -100,6 +139,14 @@ export function observeSession(session: CloudSession, receive: (data: AppData) =
       return;
     }
     receive(data);
+    if (session.role === 'ADMIN') {
+      const showcase = publicShowcase(data);
+      const serialized = JSON.stringify(showcase);
+      if (serialized !== lastShowcase && new TextEncoder().encode(serialized).length < 700_000) {
+        lastShowcase = serialized;
+        void setDoc(publicRef, showcase).catch(() => { if (lastShowcase === serialized) lastShowcase = ''; });
+      }
+    }
   }
 
   const onError = (error: unknown) => fail(errorCode(error) === 'permission-denied'

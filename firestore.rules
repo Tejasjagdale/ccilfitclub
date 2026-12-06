@@ -38,6 +38,11 @@ service cloud.firestore {
         (request.resource.data.p != 'u-admin' || activeAdminKey(request.resource.data.k)) &&
         get(employeePath(request.resource.data.k)).data.p == request.resource.data.p;
     }
+    match /public/showcase {
+      allow get: if true;
+      allow create, update: if admin();
+      allow delete: if admin();
+    }
     match /core/{name} {
       allow get: if name in ['directory', 'events', 'records'] && canRead();
       allow get: if name == 'employeeIds' && admin();

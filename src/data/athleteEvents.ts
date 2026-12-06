@@ -27,5 +27,5 @@ export function standingsStage(results: CompetitionResult[], hasMatches: boolean
 }
 
 export function athleteProfileLink(user?: AppUser) {
-  return user ? `/athletes/${encodeURIComponent(user.employeeId || user.id)}` : '/athletes';
+  return user ? `/athletes/${encodeURIComponent(user.id)}` : '/athletes';
 }

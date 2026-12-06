@@ -1,11 +1,15 @@
 .ath-portal, .ath-account-menu {
   --ath-ink: #18251e;
-  --ath-muted: #53645a;
-  --ath-bg: #f4f6f1;
-  --ath-line: #e1e7df;
+  --ath-muted: #4b5c50;
+  --ath-bg: #f1f3ec;
+  --ath-line: #d6ded3;
   --ath-paper: #fff;
-  --ath-green: #214b35;
-  --ath-lime: #d7f47a;
+  --ath-green: #244b34;
+  --ath-lime: #d5ef7d;
+  --ath-tab-track: #edf1e9;
+  --ath-tab-selected: #fff;
+  --ath-tab-hover: #e5eddf;
+  --ath-tab-count: #e8f0e2;
   color: var(--ath-ink);
   font-family: 'DM Sans', Arial, sans-serif;
 }
@@ -586,4 +590,103 @@
   border-color: #A96A65;
   color: #E6AAA5;
   background: #412C2D;
+}
+
+
+/* Light mode refinements: clearer contrast and a compact segmented event filter. */
+.ath-portal {
+  --ath-muted: #4b5c50;
+  --ath-line: #d6ded3;
+  --ath-tab-track: #edf1e9;
+  --ath-tab-selected: #fff;
+  --ath-tab-hover: #e5eddf;
+  --ath-tab-count: #e8f0e2;
+}
+.ath-event-browser .ath-event-tabs.MuiTabs-root {
+  display: inline-flex;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  min-height: 0;
+  margin: 10px 12px 6px;
+  padding: 4px;
+  border: 1px solid var(--ath-line);
+  border-radius: 12px;
+  background: var(--ath-tab-track);
+}
+.ath-event-tabs .MuiTabs-flexContainer { width: 100%; gap: 3px; }
+.ath-event-tabs .MuiTab-root {
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 42px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ath-muted);
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.ath-event-tabs .MuiTab-root + .MuiTab-root { border-inline-start: 0; }
+.ath-event-tabs .MuiTab-root:is(:hover, .Mui-selected) {
+  color: var(--ath-green);
+  background: var(--ath-tab-hover);
+}
+.ath-event-tabs .MuiTab-root.Mui-selected {
+  background: var(--ath-tab-selected);
+  box-shadow: 0 1px 3px #1d342019, inset 0 0 0 1px #d5dfd0;
+}
+.ath-event-tabs .ath-section-icon {
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+}
+.ath-event-tabs .ath-section-icon svg { font-size: 17px; }
+.ath-event-tabs .ath-section-count {
+  margin-left: 2px;
+  padding: 2px 7px;
+  background: var(--ath-tab-count);
+  color: var(--ath-green);
+  font-size: 10px;
+  line-height: 1.4;
+}
+:is(.ath-event-browser, .participation) .ath-sport-card[class*='pace-tone-'] {
+  border-color: color-mix(in srgb, var(--pace-tone-ink) 46%, var(--ath-line));
+  box-shadow: 0 4px 12px #10211516;
+}
+.ath-event-browser .ath-sport-card .ath-event-row-bottom { border-top-color: #dce3d8; }
+
+:root[data-theme="dark"] .ath-portal {
+  --ath-tab-track: var(--pace-inset);
+  --ath-tab-selected: #2d4038;
+  --ath-tab-hover: var(--pace-soft);
+  --ath-tab-count: #263a31;
+}
+:root[data-theme="dark"] .ath-event-tabs .MuiTab-root.Mui-selected {
+  box-shadow: inset 0 0 0 1px #587366;
+}
+@media (max-width: 600px) {
+  .ath-event-browser .ath-event-tabs.MuiTabs-root {
+    display: flex;
+    width: calc(100% - 24px);
+    max-width: none;
+  }
+  .ath-event-tabs .MuiTabs-flexContainer { width: 100%; }
+  .ath-event-tabs .MuiTab-root {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    gap: 4px;
+    min-width: 0;
+    min-height: 60px;
+    padding: 6px 3px;
+    font-size: 10px;
+    text-align: center;
+    white-space: normal;
+  }
+  .ath-event-tabs .ath-section-icon { justify-self: end; width: 23px; height: 23px; }
+  .ath-event-tabs .ath-section-count { grid-area: 1 / 2; justify-self: start; margin: 0; padding-inline: 5px; }
+  .ath-event-tabs .ath-event-tab-title { grid-area: 2 / 1 / 3 / 3; align-self: center; }
 }

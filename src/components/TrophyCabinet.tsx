@@ -171,6 +171,7 @@ export default function TrophyCabinet({ awards, records, holder, collectionName 
     <section className="trophy-display" aria-labelledby={headingId}>
       <header className="trophy-display__header">
         <div>
+          {!preview && <span className="trophy-display__owner">{holder}</span>}
           <h2 id={headingId}>{preview ? 'Award & certificate designs' : collectionName}</h2>
           <span className="trophy-display__count">{preview ? '6 awards · 1 certificate' : `${awards.length} awards · ${records.length} records`}</span>
         </div>

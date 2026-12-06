@@ -152,8 +152,10 @@
   background: radial-gradient(ellipse at 24% 0%,#dc995051,transparent 43%),radial-gradient(ellipse at 76% 0%,#dc995051,transparent 43%),
     repeating-linear-gradient(92deg,#622e151e 0 2px,transparent 2px 8px),linear-gradient(#704023,#55301e 75%,#3e2419);
   box-shadow: inset 0 7px 19px #1e100dcc; }
-.trophy-display__grid { list-style: none; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: end;
+.trophy-display__grid { list-style: none; list-style-type: none; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: end;
   gap: 10px; padding: 12px 10px 6px; margin: 0; border-bottom: 5px ridge #aa875c; }
+.trophy-display__grid > li { list-style: none; }
+.trophy-display__grid > li::marker { content: ''; font-size: 0; }
 .trophy-display__grid li { width: min(198px, 100%); }
 .trophy-display__grid li:has(.trophy-tile) { width: min(114px, 100%); }
 .trophy-tile { display: grid; place-items: center; width: 100%; min-height: 44px;
